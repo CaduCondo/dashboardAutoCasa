@@ -51,7 +51,7 @@ As frases ficam em `tests/robot/resources/painel.resource`. Crie uma frase nova 
 
 ## Teste em produção (fumaça)
 
-Os mesmos cenários de leitura podem ser apontados para o painel real, na rede da casa. Isso será definido na issue #28.
+Um teste de fumaça (somente leitura) aponta para o painel real, na rede da casa: `BASE_URL=http://IP:8123/local/painel npm run test:fumaca`. Veja [PRODUCAO.md](PRODUCAO.md).
 
 ## Regras
 
