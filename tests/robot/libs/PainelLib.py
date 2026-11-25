@@ -79,3 +79,24 @@ class PainelLib:
                     return c
             time.sleep(0.1)
         raise AssertionError(f'Nenhuma chamada {servico} {entidade or ""} chegou ao Home Assistant. Recebidas: {self.chamadas_recebidas()}')
+
+    def aguardar_quantidade_de_chamadas(self, servico, quantidade, tempo=5):
+        """Espera até o Home Assistant ter recebido essa quantidade de chamadas do serviço."""
+        fim = time.time() + float(tempo)
+        while time.time() < fim:
+            n = len([c for c in self.chamadas_recebidas() if c['service'] == servico])
+            if n == int(quantidade):
+                return n
+            time.sleep(0.1)
+        raise AssertionError(f'Esperava {quantidade} chamadas {servico}. Recebidas: {self.chamadas_recebidas()}')
+
+    def aguardar_entidades_do_servico(self, servico, entidades, tempo=5):
+        """Espera até as entidades que receberam esse serviço serem exatamente as informadas."""
+        esperado = sorted(entidades)
+        fim = time.time() + float(tempo)
+        while time.time() < fim:
+            achadas = sorted(c['entity'] for c in self.chamadas_recebidas() if c['service'] == servico)
+            if achadas == esperado:
+                return achadas
+            time.sleep(0.1)
+        raise AssertionError(f'Esperava {servico} em {esperado}. Recebidas: {self.chamadas_recebidas()}')
