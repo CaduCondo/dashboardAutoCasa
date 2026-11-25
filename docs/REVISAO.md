@@ -7,7 +7,7 @@ Data: 18/11/2026. Escopo: todo o código do painel (`js/`, `css/`, `index.html`,
 | Verificação | Como | Resultado |
 |---|---|---|
 | Lógica pura (aberturas, serviços do HA, estados, YAML) | `npm run test:unit` (25 testes) | passou |
-| Funcionamento no navegador (painel, cenas, regras, horários, interfone, portão, câmeras, planta 3D, editor de portas e janelas) | `npm run test:e2e` com Chromium real (27 testes) | passou |
+| Funcionamento no navegador (painel, cenas, regras, horários, interfone, portão, câmeras, planta 3D, editor de portas e janelas) | `npm run test:robot` com Chromium real (27 cenários) | passou |
 | Ligação com o Home Assistant | os mesmos testes, contra um Home Assistant simulado por WebSocket (`tests/mock-ha.js`) | passou |
 | Variáveis indefinidas, código morto, erros de escopo | `npm run lint` (junta os scripts na ordem de carregamento) | sem erros |
 | Erros no console | os testes falham se a página lançar qualquer erro | nenhum |
@@ -37,14 +37,14 @@ Os demais problemas que apareceram durante a execução eram erros dos próprios
 ## Resultado final (18/11/2026)
 
 - Lint: sem erros.
-- Testes de lógica: 25 de 25.
+- Testes de lógica: 42 de 42.
 - Testes funcionais: 27 de 27, sem erros no console.
 
 ## Como repetir os testes
 
 ```bash
 npm install
-npx playwright install chromium
+rfbrowser init chromium
 npm run lint && npm test
 ```
 

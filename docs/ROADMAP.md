@@ -26,9 +26,9 @@ Painel de demonstração, planta 3D com editor de portas e janelas, cenas, regra
 | Issue | O quê | Estado |
 |---|---|---|
 | #27 | Processo de trabalho e roadmap | feito |
-| #24 | Testes BDD com Robot Framework e GitHub Actions | feito (11 cenários; o restante em #26) |
+| #24 | Testes BDD com Robot Framework e GitHub Actions | feito |
 | #25 | Kanban atualizado automaticamente | feito (testado com o quadro real em 19/11/2026) |
-| #26 | Portar os 27 testes JavaScript para Robot | backlog |
+| #26 | Portar os 27 testes JavaScript para Robot | feito (27 cenários; versão JS removida) |
 | #28 | Fluxo de produção e teste de fumaça | backlog |
 
 Saída da fase: todo Pull Request passa por testes automáticos, e o quadro se atualiza sozinho.

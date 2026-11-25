@@ -53,12 +53,11 @@ Ciclo de trabalho, Kanban, commits e branches: [docs/PROCESSO.md](docs/PROCESSO.
 
 ```bash
 npm run test:unit   # 25 testes de lógica, sem navegador
-npm run test:e2e    # testes funcionais no navegador com um Home Assistant simulado
+npm run test:robot  # 27 cenários BDD no navegador, com um Home Assistant simulado
 npm run lint
 ```
 
-Os testes funcionais precisam do Chromium do Playwright: `npx playwright install chromium`
-(ou `CHROMIUM_PATH=/caminho/do/chrome npm run test:e2e`).
+Os testes funcionais usam Robot Framework: veja [docs/TESTES.md](docs/TESTES.md) para instalar. Para usar um Chromium já instalado: `CHROMIUM_PATH=/caminho/do/chrome npm run test:robot`.
 
 ## O que ainda depende de você
 

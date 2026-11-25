@@ -1,13 +1,12 @@
 # Testes
 
-O projeto tem três camadas. Todas rodam sozinhas no GitHub Actions a cada push e Pull Request (`.github/workflows/ci.yml`).
+O projeto tem três camadas (27 cenários funcionais em Robot, divididos em painel, planta e Home Assistant). Todas rodam sozinhas no GitHub Actions a cada push e Pull Request (`.github/workflows/ci.yml`).
 
 | Camada | Para quê | Comando | Ferramenta |
 |---|---|---|---|
 | Lint | Variáveis indefinidas, erros de escopo | `npm run lint` | ESLint |
 | Lógica | Regras puras: aberturas, serviços do Home Assistant, YAML, Kanban | `npm run test:unit` | node:test |
 | **Funcionais BDD** | O que o usuário vê e faz no painel, e a conversa com o Home Assistant | `npm run test:robot` | **Robot Framework** + Browser (Playwright) |
-| Funcionais antigos | Os 27 cenários em JavaScript, até serem portados (issue #26) | `npm run test:e2e` | Playwright |
 
 ## Por que Robot Framework
 
