@@ -98,20 +98,20 @@ test('toYaml: objetos, listas e vazios', () => {
 test('slug remove acentos', () => assert.equal(L.slug('Boa noite, Mãe!'), 'boa_noite_mae'));
 
 const groups = () => [
-  { id: 'lights', name: 'Luzes', items: [{ k: 'toggle', n: 'Sala' }, { k: 'toggle', n: 'Cozinha' }] },
-  { id: 'blinds', name: 'Persianas', items: [{ k: 'cover', n: 'S1', sk: 'cover', sch: [{ d: [1, 2], t: '07:00', a: 'Abrir', on: true }] }] },
-  { id: 'irrig', name: 'Irrigação', items: [{ k: 'toggle', n: 'Frente', sk: 'dur', sch: [{ d: [1, 3, 5], t: '06:00', m: 15, on: true }, { d: [0], t: '09:00', m: 5, on: false }] }] }
+  { id: 'lights', name: 'Luzes', items: [{ id: 'sala', k: 'toggle', n: 'Sala' }, { id: 'cozinha', k: 'toggle', n: 'Cozinha' }] },
+  { id: 'blinds', name: 'Persianas', items: [{ id: 's1', k: 'cover', n: 'S1', sk: 'cover', sch: [{ d: [1, 2], t: '07:00', a: 'Abrir', on: true }] }] },
+  { id: 'irrig', name: 'Irrigação', items: [{ id: 'frente', k: 'toggle', n: 'Frente', sk: 'dur', sch: [{ d: [1, 3, 5], t: '06:00', m: 15, on: true }, { d: [0], t: '09:00', m: 5, on: false }] }] }
 ];
 test('exportHA: cena vira script com um passo por dispositivo vinculado', () => {
-  const r = L.exportHA({ groups: groups(), map: { 'lights:0': 'light.sala', 'lights:1': 'light.cozinha' }, rules: [], scenes: [{ id: 's1', name: 'Boa noite', acts: [{ ref: 'g:lights', act: 'off' }] }] });
+  const r = L.exportHA({ groups: groups(), map: { 'lights:sala': 'light.sala', 'lights:cozinha': 'light.cozinha' }, rules: [], scenes: [{ id: 's1', name: 'Boa noite', acts: [{ ref: 'g:lights', act: 'off' }] }] });
   assert.match(r.scriptsYaml, /painel_boa_noite:/);
   assert.equal((r.scriptsYaml.match(/service: "homeassistant.turn_off"/g) || []).length, 2);
   assert.equal(r.warnings.filter(w => /^Cena/.test(w)).length, 0);
 });
 test('exportHA: dispositivo sem vínculo gera aviso e não quebra', () => {
-  const r = L.exportHA({ groups: groups(), map: { 'lights:0': 'light.sala' }, rules: [], scenes: [{ id: 's1', name: 'X', acts: [{ ref: 'g:lights', act: 'off' }] }] });
+  const r = L.exportHA({ groups: groups(), map: { 'lights:sala': 'light.sala' }, rules: [], scenes: [{ id: 's1', name: 'X', acts: [{ ref: 'g:lights', act: 'off' }] }] });
   assert.equal((r.scriptsYaml.match(/turn_off/g) || []).length, 1);
-  assert.ok(r.warnings.some(w => /lights:1/.test(w)));
+  assert.ok(r.warnings.some(w => /lights:cozinha/.test(w)));
 });
 test('exportHA: regra de horário vira automação com dias da semana', () => {
   const sc = [{ id: 's1', name: 'Boa noite', acts: [] }];
@@ -128,9 +128,51 @@ test('exportHA: pôr do sol vira gatilho sun; chuva sem sensor vira aviso', () =
   assert.ok(r.warnings.some(w => /sensor/.test(w)));
 });
 test('exportHA: horário de irrigação liga, espera e desliga; horário desligado é ignorado', () => {
-  const r = L.exportHA({ groups: groups(), map: { 'irrig:0': 'switch.irrig_frente', 'blinds:0': 'cover.s1' }, scenes: [], rules: [] });
+  const r = L.exportHA({ groups: groups(), map: { 'irrig:frente': 'switch.irrig_frente', 'blinds:s1': 'cover.s1' }, scenes: [], rules: [] });
   assert.match(r.automationsYaml, /minutes: 15/);
   assert.ok(!/minutes: 5\b/.test(r.automationsYaml));
   assert.match(r.automationsYaml, /service: "cover.open_cover"/);
   assert.match(r.automationsYaml, /alias: "Horário: Frente 06:00"/);
+});
+
+/* ids fixos dos dispositivos (lacuna B do plano) */
+test('findItem: acha pelo id, não pela posição', () => {
+  const g = groups();
+  assert.equal(L.findItem(g, 'lights:cozinha').it.n, 'Cozinha');
+  assert.equal(L.findItem(g, 'lights:1'), null);
+  assert.equal(L.findItem(g, 'nada:sala'), null);
+});
+test('vínculo continua certo depois de reordenar e inserir itens', () => {
+  const g = groups();
+  const map = { 'lights:cozinha': 'light.cozinha' };
+  g[0].items.unshift({ id: 'varanda', k: 'toggle', n: 'Varanda' });
+  g[0].items.reverse();
+  const r = L.exportHA({ groups: g, map, rules: [], scenes: [{ id: 's1', name: 'X', acts: [{ ref: 'lights:cozinha', act: 'off' }] }] });
+  assert.match(r.scriptsYaml, /entity_id: "light.cozinha"/);
+  assert.equal((r.scriptsYaml.match(/turn_off/g) || []).length, 1);
+});
+test('id do horário exportado usa o id do dispositivo', () => {
+  const r = L.exportHA({ groups: groups(), map: { 'irrig:frente': 'switch.f' }, scenes: [], rules: [] });
+  assert.match(r.automationsYaml, /id: "painel_horario_irrig_frente_0"/);
+});
+test('checkIds: aponta id faltando, repetido, só dígitos ou com dois-pontos', () => {
+  assert.deepEqual(L.checkIds(groups()), []);
+  const bad = [{ id: 'x', items: [{ n: 'a' }, { id: 'b' }, { id: 'b' }, { id: '3' }, { id: 'c:d' }] }];
+  assert.equal(L.checkIds(bad).length, 4);
+});
+test('migrateRefs: converte vínculos, posições e cenas do formato antigo', () => {
+  const g = groups();
+  const old = {
+    map: { 'lights:1': 'light.cozinha', 'cam:0': 'camera.portao', 'lights:9': 'light.sumiu' },
+    pos3: { 'lights:0': [1, 2] },
+    scenes: [{ id: 's1', acts: [{ ref: 'lights:1', act: 'on' }, { ref: 'g:lights', act: 'off' }] }],
+    voice: 'Alexa'
+  };
+  const m = L.migrateRefs(g, old);
+  assert.deepEqual(m.map, { 'lights:cozinha': 'light.cozinha', 'cam:0': 'camera.portao', 'lights:9': 'light.sumiu' });
+  assert.deepEqual(m.pos3, { 'lights:sala': [1, 2] });
+  assert.deepEqual(m.scenes[0].acts.map(a => a.ref), ['lights:cozinha', 'g:lights']);
+  assert.equal(m.voice, 'Alexa');
+  assert.equal(old.map['lights:1'], 'light.cozinha', 'não altera o original');
+  assert.deepEqual(L.migrateRefs(g, m), m, 'rodar de novo não muda nada');
 });
