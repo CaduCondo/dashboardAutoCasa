@@ -10,15 +10,15 @@ Depois do primeiro acesso, crie um usuário para o painel: *Configurações > Pe
 
 Cada app vira uma integração. Veja [INTEGRACOES.md](INTEGRACOES.md). Ao terminar, confira em *Configurações > Dispositivos e serviços > Entidades* se cada luz, câmera, ar-condicionado etc. aparece com um nome reconhecível. Nomes bons ("Luz Sala de estar") ajudam a sugestão automática do painel.
 
-## 3. Token de acesso
+## 3. Usuário do painel
 
-No Home Assistant: seu perfil (canto inferior esquerdo) > **Segurança** > **Tokens de acesso de longa duração** > Criar. Copie o texto (ele só aparece uma vez).
+O painel entra com o **login do próprio Home Assistant**, como o app oficial: não é preciso criar token. Use o usuário criado no passo 1 (de preferência sem ser administrador). Cada tablet guarda só uma sessão, que você encerra quando quiser em *seu perfil > Segurança > Tokens de atualização*.
 
 ## 4. Colocar o painel para rodar
 
 **Opção A (recomendada): dentro do próprio Home Assistant.** Copie a pasta do projeto para `config/www/painel/` do Home Assistant e abra `http://IP-DO-HOME-ASSISTANT:8123/local/painel/index.html`. Fica no mesmo endereço, então não há bloqueio de CORS.
 
-**Opção B: em outro computador** (`npm start`). Adicione ao `configuration.yaml` do Home Assistant:
+**Opção B: em outro computador** (`npm start`). O login e a conexão vêm de outro endereço, então adicione ao `configuration.yaml` do Home Assistant:
 
 ```yaml
 http:
@@ -33,13 +33,16 @@ e reinicie o Home Assistant.
 ## 5. Conectar o painel
 
 1. Abra o painel e toque em **Conexão** (canto superior direito).
-2. Endereço: `http://IP-DO-HOME-ASSISTANT:8123`. Cole o token. **Conectar**. A bolinha fica verde.
-3. **Sugerir automaticamente** vincula pelo nome o que for óbvio. Confira cada linha e preencha o resto (o campo tem lista de entidades do tipo certo).
-4. Teste: ligue uma luz no painel e veja no Home Assistant; mude no Home Assistant e veja no painel.
+2. Endereço: já vem preenchido quando o painel está dentro do Home Assistant (Opção A); na Opção B, `http://IP-DO-HOME-ASSISTANT:8123`.
+3. **Entrar com o Home Assistant**: abre a tela de login do Home Assistant; entre com o usuário do painel. Você volta para o painel e a bolinha fica verde.
+   - O acesso dura 30 minutos e é renovado sozinho. Se a sessão for encerrada no Home Assistant, o painel avisa e mostra o botão de entrar de novo.
+   - **Sair** encerra a sessão também no Home Assistant.
+4. **Sugerir automaticamente** vincula pelo nome o que for óbvio. Confira cada linha e preencha o resto (o campo tem lista de entidades do tipo certo).
+5. Teste: ligue uma luz no painel e veja no Home Assistant; mude no Home Assistant e veja no painel.
 
-Alternativa: copie `config.example.js` para `config.local.js` e preencha. O que for digitado na tela Conexão vale mais.
+Opcional: copie `config.example.js` para `config.local.js` para deixar o endereço e os vínculos prontos. O que for feito na tela Conexão vale mais.
 
-> **Atenção:** a pasta `config/www` do Home Assistant é aberta sem senha em `/local/`. Com o painel hospedado lá (Opção A), **não** coloque o token em `config.local.js`: qualquer pessoa no Wi-Fi conseguiria lê-lo. Use só a tela Conexão. A issue #41 troca o token pelo login do próprio Home Assistant.
+> **Por que não há token em arquivo:** a pasta `config/www` do Home Assistant é aberta sem senha em `/local/`, então qualquer pessoa no Wi-Fi conseguiria ler um token guardado ali. Por isso o painel **ignora** `token` no `config.local.js` (e avisa na tela Conexão). Para testes existe *Conexão > Avançado: token de longa duração*, que fica só no navegador.
 
 ## 6. Cenas, regras e horários no Home Assistant
 

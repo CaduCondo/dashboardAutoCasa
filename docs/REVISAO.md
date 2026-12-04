@@ -65,4 +65,4 @@ Lição: o que não dá para testar de ponta a ponta no ambiente de desenvolvime
 | Issue | Lacuna | Situação |
 |---|---|---|
 | #40 | Vínculos, planta, cenas e horários dependiam da posição do dispositivo na lista | Corrigida: id fixo e conversão automática do formato antigo ([decisão](decisoes/2026-12-04-ids-fixos.md)) |
-| #41 | `config/www` é servido em `/local/` sem autenticação, então um token em `config.local.js` ali fica público na rede | Aberta: não coloque `config.local.js` com token dentro do Home Assistant |
+| #41 | `config/www` é servido em `/local/` sem autenticação, então um token em `config.local.js` ali fica público na rede | Corrigida: login do próprio Home Assistant, sessão renovável e revogável; `token` em arquivo é ignorado ([decisão](decisoes/2026-12-04-login-do-home-assistant.md)) |
