@@ -9,7 +9,9 @@
     const base = window.PAINEL_CONFIG || {};
     let s = {};
     try { s = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { /* sem armazenamento */ }
-    return { url: s.url || base.haUrl || '', token: s.token || base.token || '', map: Object.assign({}, base.entities || {}, s.map || {}) };
+    const map = Object.assign({}, base.entities || {}, s.map || {});
+    // vínculos antigos ("lights:0") passam a usar o id fixo do dispositivo ("lights:sala_de_estar")
+    return { url: s.url || base.haUrl || '', token: s.token || base.token || '', map: Logic.migrateRefs(GROUPS, { map }).map };
   }
   function persist() { try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) { /* ignorar */ } }
   const enabled = () => !!(cfg.url && cfg.token);
@@ -24,18 +26,18 @@
   /* lista de dispositivos que podem ser vinculados */
   function refs() {
     const out = [];
-    GROUPS.forEach(g => g.items.forEach((it, i) => {
+    GROUPS.forEach(g => g.items.forEach(it => {
       if (it.k === 'plan') return;
-      out.push({ ref: g.id + ':' + i, name: it.k === 'call' ? 'Interfone' : lab(g, it), k: it.k, group: g.name });
+      out.push({ ref: Logic.refOf(g, it), name: it.k === 'call' ? 'Interfone' : lab(g, it), k: it.k, group: g.name });
     }));
     CAMS.forEach((c, i) => out.push({ ref: 'cam:' + i, name: c.n, k: 'cam', group: 'Câmeras' }));
     return out;
   }
-  const itemOf = ref => { const [gid, ix] = ref.split(':'); const g = GROUPS.find(q => q.id === gid); return g && g.items[+ix]; };
+  const itemOf = ref => { const f = Logic.findItem(GROUPS, ref); return f && f.it; };
 
   function snapshot() {
     const o = {};
-    GROUPS.forEach(g => g.items.forEach((it, i) => { const f = Logic.FIELDS[it.k]; if (f) o[g.id + ':' + i] = f.map(x => it[x]); }));
+    GROUPS.forEach(g => g.items.forEach(it => { const f = Logic.FIELDS[it.k]; if (f) o[Logic.refOf(g, it)] = f.map(x => it[x]); }));
     return o;
   }
 
@@ -67,7 +69,7 @@
   function applyEntity(eid) {
     const e = states[eid];
     Object.keys(cfg.map).filter(r => cfg.map[r] === eid).forEach(ref => {
-      if (ref === 'call:0') { call = (e.state === 'on' || e.state === 'ringing') ? 'ring' : (call === 'talk' ? 'talk' : false); return; }
+      if (ref === 'call:interfone') { call = (e.state === 'on' || e.state === 'ringing') ? 'ring' : (call === 'talk' ? 'talk' : false); return; }
       if (ref.startsWith('cam:')) return;
       const it = itemOf(ref); if (it) Logic.applyState(it, e);
     });

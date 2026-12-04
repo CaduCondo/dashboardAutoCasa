@@ -12,9 +12,11 @@ ${BASE}           ${EMPTY}
 ${HA_URL}         ${EMPTY}
 ${HA_CONTROLE}    ${EMPTY}
 ${TOKEN_CERTO}    TESTTOKEN
-&{VINCULOS}       lights:0=light.sala_de_estar    lights:1=light.cozinha    blinds:0=cover.persiana_suite_1    ac:0=climate.daikin_sala
-...               tv:0=media_player.tv_sala    gate:0=cover.portao    call:0=binary_sensor.interfone    irrig:0=switch.irrigacao_frente
-...               pet:0=button.racao    pet:1=vacuum.aspirador    cam:0=camera.portao
+&{VINCULOS}       lights:sala_de_estar=light.sala_de_estar    lights:cozinha=light.cozinha    blinds:suite_1=cover.persiana_suite_1    ac:sala_de_estar=climate.daikin_sala
+...               tv:sala=media_player.tv_sala    gate:portao=cover.portao    call:interfone=binary_sensor.interfone    irrig:jardim_frente=switch.irrigacao_frente
+...               pet:alimentador=button.racao    pet:aspirador=vacuum.aspirador    cam:0=camera.portao
+# Formato usado até a versão 1.0 (posição na lista). O painel tem que continuar entendendo.
+&{VINCULOS_ANTIGOS}    lights:0=light.sala_de_estar    lights:1=light.cozinha    ac:0=climate.daikin_sala    gate:0=cover.portao
 
 &{SEM_VINCULOS}
 
@@ -188,6 +190,12 @@ Que abri o painel conectado sem nenhum vínculo
     Abrir Painel Conectado Ao Home Assistant    vinculos=${SEM_VINCULOS}
     Wait For Elements State    css=\#cfgDot.on    attached    timeout=10s
 
+Que abri o painel com vínculos salvos no formato antigo
+    Abrir Painel Conectado Ao Home Assistant    vinculos=${VINCULOS_ANTIGOS}
+
+O campo do vínculo ${ref} mostra ${entidade}
+    Get Property    css=input[data-ref="${ref}"]    value    ==    ${entidade}
+
 # ---------- Quando (complementos) ----------
 Atendo a chamada do interfone
     Click    css=\#banner [data-a="ans"]
@@ -310,8 +318,8 @@ Mando o aspirador limpar
 Abro a tela Conexão
     Click    css=\#cfgBtn
 
-Vinculo lights:2 à entidade ${entidade}
-    Fill Text    css=input[data-ref="lights:2"]    ${entidade}
+Vinculo lights:area_gourmet à entidade ${entidade}
+    Fill Text    css=input[data-ref="lights:area_gourmet"]    ${entidade}
 
 Exporto para o Home Assistant
     Click    css=[data-a="haexp"]
@@ -393,9 +401,9 @@ A conexão com o Home Assistant não está em verde
     ${classes}=    Get Classes    css=\#cfgDot
     Should Not Contain    ${classes}    on
 
-O vínculo lights:2 guardado é ${entidade}
+O vínculo lights:area_gourmet guardado é ${entidade}
     ${cfg}=    LocalStorage Get Item    casa.ha
-    ${v}=    Evaluate    json.loads($cfg)['map']['lights:2']    json
+    ${v}=    Evaluate    json.loads($cfg)['map']['lights:area_gourmet']    json
     Should Be Equal    ${v}    ${entidade}
 
 O YAML dos scripts tem "${texto}"
