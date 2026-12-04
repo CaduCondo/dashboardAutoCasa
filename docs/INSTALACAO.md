@@ -39,6 +39,8 @@ e reinicie o Home Assistant.
 
 Alternativa: copie `config.example.js` para `config.local.js` e preencha. O que for digitado na tela Conexão vale mais.
 
+> **Atenção:** a pasta `config/www` do Home Assistant é aberta sem senha em `/local/`. Com o painel hospedado lá (Opção A), **não** coloque o token em `config.local.js`: qualquer pessoa no Wi-Fi conseguiria lê-lo. Use só a tela Conexão. A issue #41 troca o token pelo login do próprio Home Assistant.
+
 ## 6. Cenas, regras e horários no Home Assistant
 
 O tablet não deve ser quem agenda: se ele desligar, a irrigação deixa de rodar. Por isso:

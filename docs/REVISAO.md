@@ -59,3 +59,10 @@ A parte que fala com o GraphQL do GitHub só pode rodar no GitHub Actions, entã
 | #36 | Código de coluna só com dígitos era enviado como número e a API recusou | Texto vai com `-f` e só número real com `-F` |
 
 Lição: o que não dá para testar de ponta a ponta no ambiente de desenvolvimento precisa de um teste que cubra a parte que dá (sintaxe, formato dos argumentos, nomes reais) e de uma rodada em produção antes de dar a issue por feita.
+
+## Lacunas de arquitetura achadas no plano de 04/12/2026
+
+| Issue | Lacuna | Situação |
+|---|---|---|
+| #40 | Vínculos, planta, cenas e horários dependiam da posição do dispositivo na lista | Corrigida: id fixo e conversão automática do formato antigo ([decisão](decisoes/2026-12-04-ids-fixos.md)) |
+| #41 | `config/www` é servido em `/local/` sem autenticação, então um token em `config.local.js` ali fica público na rede | Aberta: não coloque `config.local.js` com token dentro do Home Assistant |
