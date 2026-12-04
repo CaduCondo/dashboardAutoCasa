@@ -7,7 +7,7 @@ Data: 18/11/2026. Escopo: todo o código do painel (`js/`, `css/`, `index.html`,
 | Verificação | Como | Resultado |
 |---|---|---|
 | Lógica pura (aberturas, serviços do HA, estados, YAML) | `npm run test:unit` (25 testes) | passou |
-| Funcionamento no navegador (painel, cenas, regras, horários, interfone, portão, câmeras, planta 3D, editor de portas e janelas) | `npm run test:e2e` com Chromium real (27 testes) | passou |
+| Funcionamento no navegador (painel, cenas, regras, horários, interfone, portão, câmeras, planta 3D, editor de portas e janelas) | `npm run test:robot` com Chromium real (27 cenários) | passou |
 | Ligação com o Home Assistant | os mesmos testes, contra um Home Assistant simulado por WebSocket (`tests/mock-ha.js`) | passou |
 | Variáveis indefinidas, código morto, erros de escopo | `npm run lint` (junta os scripts na ordem de carregamento) | sem erros |
 | Erros no console | os testes falham se a página lançar qualquer erro | nenhum |
@@ -37,14 +37,14 @@ Os demais problemas que apareceram durante a execução eram erros dos próprios
 ## Resultado final (18/11/2026)
 
 - Lint: sem erros.
-- Testes de lógica: 25 de 25.
+- Testes de lógica: 42 de 42.
 - Testes funcionais: 27 de 27, sem erros no console.
 
 ## Como repetir os testes
 
 ```bash
 npm install
-npx playwright install chromium
+rfbrowser init chromium
 npm run lint && npm test
 ```
 
@@ -59,3 +59,10 @@ A parte que fala com o GraphQL do GitHub só pode rodar no GitHub Actions, entã
 | #36 | Código de coluna só com dígitos era enviado como número e a API recusou | Texto vai com `-f` e só número real com `-F` |
 
 Lição: o que não dá para testar de ponta a ponta no ambiente de desenvolvimento precisa de um teste que cubra a parte que dá (sintaxe, formato dos argumentos, nomes reais) e de uma rodada em produção antes de dar a issue por feita.
+
+## Lacunas de arquitetura achadas no plano de 04/12/2026
+
+| Issue | Lacuna | Situação |
+|---|---|---|
+| #40 | Vínculos, planta, cenas e horários dependiam da posição do dispositivo na lista | Corrigida: id fixo e conversão automática do formato antigo ([decisão](decisoes/2026-12-04-ids-fixos.md)) |
+| #41 | `config/www` é servido em `/local/` sem autenticação, então um token em `config.local.js` ali fica público na rede | Corrigida: login do próprio Home Assistant, sessão renovável e revogável; `token` em arquivo é ignorado ([decisão](decisoes/2026-12-04-login-do-home-assistant.md)) |

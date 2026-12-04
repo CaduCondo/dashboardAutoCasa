@@ -1,13 +1,12 @@
 # Testes
 
-O projeto tem três camadas. Todas rodam sozinhas no GitHub Actions a cada push e Pull Request (`.github/workflows/ci.yml`).
+O projeto tem três camadas (34 cenários funcionais em Robot, divididos em painel, planta, Home Assistant e login). Todas rodam sozinhas no GitHub Actions a cada push e Pull Request (`.github/workflows/ci.yml`).
 
 | Camada | Para quê | Comando | Ferramenta |
 |---|---|---|---|
 | Lint | Variáveis indefinidas, erros de escopo | `npm run lint` | ESLint |
 | Lógica | Regras puras: aberturas, serviços do Home Assistant, YAML, Kanban | `npm run test:unit` | node:test |
 | **Funcionais BDD** | O que o usuário vê e faz no painel, e a conversa com o Home Assistant | `npm run test:robot` | **Robot Framework** + Browser (Playwright) |
-| Funcionais antigos | Os 27 cenários em JavaScript, até serem portados (issue #26) | `npm run test:e2e` | Playwright |
 
 ## Por que Robot Framework
 
@@ -52,7 +51,7 @@ As frases ficam em `tests/robot/resources/painel.resource`. Crie uma frase nova 
 
 ## Teste em produção (fumaça)
 
-Os mesmos cenários de leitura podem ser apontados para o painel real, na rede da casa. Isso será definido na issue #28.
+Um teste de fumaça (somente leitura) aponta para o painel real, na rede da casa: `BASE_URL=http://IP:8123/local/painel npm run test:fumaca`. Veja [PRODUCAO.md](PRODUCAO.md).
 
 ## Regras
 

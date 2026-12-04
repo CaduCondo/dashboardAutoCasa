@@ -2,13 +2,15 @@
    Também dá para preencher tudo pela tela "Conexão" do painel; o que você digitar lá vale mais que este arquivo. */
 window.PAINEL_CONFIG = {
   haUrl: 'http://homeassistant.local:8123',
-  token: '',            // Perfil do usuário no Home Assistant > Segurança > Tokens de acesso de longa duração
+  // Não coloque token aqui: dentro do Home Assistant este arquivo fica público em /local/.
+  // O painel ignora 'token' e usa o login do Home Assistant (tela Conexão > Entrar com o Home Assistant).
   entities: {
-    // 'ref do painel': 'entity_id do Home Assistant'
-    // 'lights:0': 'light.sala_de_estar',
-    // 'ac:0': 'climate.daikin_sala',
+    // 'grupo:id do dispositivo' (veja os ids em js/core.js): 'entity_id do Home Assistant'
+    // Vínculos no formato antigo ('lights:0') ainda funcionam: são convertidos ao abrir o painel.
+    // 'lights:sala_de_estar': 'light.sala_de_estar',
+    // 'ac:sala_de_estar': 'climate.daikin_sala',
     // 'cam:0': 'camera.portao',
-    // 'call:0': 'binary_sensor.interfone_tocando',
-    // 'gate:0': 'cover.portao'
+    // 'call:interfone': 'binary_sensor.interfone_tocando',
+    // 'gate:portao': 'cover.portao'
   }
 };

@@ -12,9 +12,13 @@ ${BASE}           ${EMPTY}
 ${HA_URL}         ${EMPTY}
 ${HA_CONTROLE}    ${EMPTY}
 ${TOKEN_CERTO}    TESTTOKEN
-&{VINCULOS}       lights:0=light.sala_de_estar    lights:1=light.cozinha    blinds:0=cover.persiana_suite_1    ac:0=climate.daikin_sala
-...               tv:0=media_player.tv_sala    gate:0=cover.portao    call:0=binary_sensor.interfone    irrig:0=switch.irrigacao_frente
-...               pet:0=button.racao    pet:1=vacuum.aspirador    cam:0=camera.portao
+&{VINCULOS}       lights:sala_de_estar=light.sala_de_estar    lights:cozinha=light.cozinha    blinds:suite_1=cover.persiana_suite_1    ac:sala_de_estar=climate.daikin_sala
+...               tv:sala=media_player.tv_sala    gate:portao=cover.portao    call:interfone=binary_sensor.interfone    irrig:jardim_frente=switch.irrigacao_frente
+...               pet:alimentador=button.racao    pet:aspirador=vacuum.aspirador    cam:0=camera.portao
+# Formato usado até a versão 1.0 (posição na lista). O painel tem que continuar entendendo.
+&{VINCULOS_ANTIGOS}    lights:0=light.sala_de_estar    lights:1=light.cozinha    ac:0=climate.daikin_sala    gate:0=cover.portao
+
+&{SEM_VINCULOS}
 
 *** Keywords ***
 # ---------- ambiente ----------
@@ -38,11 +42,11 @@ Abrir Painel Em Modo Demonstração
     Wait For Elements State    css=.tile >> nth=0    attached
 
 Abrir Painel Conectado Ao Home Assistant
-    [Arguments]    ${token}=${TOKEN_CERTO}    ${vinculos}=${VINCULOS}
+    [Arguments]    ${token}=${TOKEN_CERTO}    ${vinculos}=${VINCULOS}    ${url}=${HA_URL}
     Painel.Limpar Chamadas
     New Context    viewport={"width": 1280, "height": 800}
     New Page    ${BASE}/index.html
-    ${cfg}=    Evaluate    json.dumps({'url': $HA_URL, 'token': $token, 'map': $vinculos})    json
+    ${cfg}=    Evaluate    json.dumps({'url': $url, 'token': $token, 'map': $vinculos})    json
     LocalStorage Set Item    casa.ha    ${cfg}
     Reload
     Wait For Elements State    css=.tile >> nth=0    attached
@@ -174,3 +178,331 @@ O Home Assistant recebeu ${servico} para ${entidade}
 O Home Assistant não recebeu nenhum comando
     ${chamadas}=    Painel.Chamadas Recebidas
     Should Be Empty    ${chamadas}
+
+# ---------- Dado (complementos) ----------
+Que o Home Assistant tem ${entidade} em ${estado}
+    Painel.Mudar Estado No Home Assistant    ${entidade}    ${estado}
+
+Que abri o painel conectado a um Home Assistant fora do ar
+    Abrir Painel Conectado Ao Home Assistant    url=http://127.0.0.1:1
+
+Que abri o painel conectado sem nenhum vínculo
+    Abrir Painel Conectado Ao Home Assistant    vinculos=${SEM_VINCULOS}
+    Wait For Elements State    css=\#cfgDot.on    attached    timeout=10s
+
+Que abri o painel com vínculos salvos no formato antigo
+    Abrir Painel Conectado Ao Home Assistant    vinculos=${VINCULOS_ANTIGOS}
+
+O campo do vínculo ${ref} mostra ${entidade}
+    Get Property    css=input[data-ref="${ref}"]    value    ==    ${entidade}
+
+# ---------- Quando (complementos) ----------
+Atendo a chamada do interfone
+    Click    css=\#banner [data-a="ans"]
+
+Encerro a chamada do interfone
+    Click    css=.btn[data-a="end"]
+
+Abro o portão
+    Abrir O Bloco    gate
+    Click    css=[data-a="gt"][data-v="Aberto"]
+    Fechar A Camada
+
+Programo a irrigação para dom, seg, qua e sex por 20 minutos
+    Abrir O Bloco    irrig
+    Click    css=[data-a="ed"][data-g="irrig"][data-i="0"]
+    Click    css=.chip[data-a="sd"][data-v="0"]
+    Fill Text    css=input[data-a="sm"]    20
+
+Crio a cena Cinema que liga as TVs
+    Click    css=.scn[data-view="scenes"]
+    Click    css=[data-a="snew"]
+    Fill Text    css=input[data-a="sname"]    Cinema
+    Click    css=[data-a="aadd"]
+    Select Options By    css=select[data-a="aref"]    value    g:tv
+    Select Options By    css=select[data-a="aact"]    value    on
+    Click    css=\#lb [data-a="srun"]
+    Fechar A Camada
+
+Abro a lista para imprimir
+    Click    css=.scn[data-view="print"]
+
+Abro as regras
+    Click    css=.tile .open[data-view="rules"]
+    ${n}=    Get Element Count    css=\#lb .item
+    Set Test Variable    ${REGRAS}    ${n}
+
+Crio uma regra nova
+    Click    css=[data-a="rnew"]
+    Click    css=[data-a="vrules"]
+
+Percorro todas as vistas da planta
+    FOR    ${v}    IN    top    front    right    back    left    persp
+        Click    css=[data-pv="${v}"]
+        Sleep    80ms
+    END
+
+Alterno as paredes entre baixas e inteiras
+    Click    css=[data-pt="walls"]
+
+Ligo a planta original
+    Click    css=[data-pt="orig"]
+
+Toco no cômodo ${n:\d+}
+    Click With Options    css=.rl[data-room="${n}"]    force=True
+
+Guardo quantas marcas de portas e janelas existem
+    ${n}=    Get Element Count    css=.op
+    Set Test Variable    ${MARCAS}    ${n}
+
+Troco a abertura selecionada para janela
+    Click    css=[data-op="t:j"]
+
+Adiciono uma janela
+    Click    css=[data-op="add:j"]
+
+Volto ao padrão das portas e janelas
+    Click    css=[data-op="reset"]
+
+Recarrego a planta
+    Reload
+    Wait For Elements State    css=\#stage canvas    visible    timeout=15s
+
+Entro no modo Editar mapa
+    Click    css=[data-pt="edit"]
+
+Arrasto o ícone ${ref} 90 pixels para a direita
+    ${b}=    Get BoundingBox    css=[data-mk="${ref}"]
+    Set Test Variable    ${X_ANTES}    ${b}[x]
+    ${cx}=    Evaluate    $b['x'] + $b['width'] / 2
+    ${cy}=    Evaluate    $b['y'] + $b['height'] / 2
+    Mouse Move    ${cx}    ${cy}
+    Mouse Button    down
+    Mouse Move    ${{$cx + 90}}    ${{$cy + 40}}    steps=6
+    Mouse Button    up
+
+Ligo a luz ${n:\d+} que não tem vínculo
+    Abrir O Bloco    lights
+    Click    css=.swb[data-g="lights"][data-i="${n}"]
+
+Aumento a temperatura do ar-condicionado 0
+    Abrir O Bloco    ac
+    Click    css=[data-a="t+"][data-g="ac"][data-i="0"]
+    Fechar A Camada
+
+Fecho a persiana 0
+    Abrir O Bloco    blinds
+    Click    css=[data-a="cv"][data-v="0"][data-g="blinds"][data-i="0"]
+    Fechar A Camada
+
+Ajusto o volume da TV 0 para 25
+    Abrir O Bloco    tv
+    Evaluate JavaScript    css=input[data-a="vol"][data-i="0"]    (e) => { e.value = '25'; e.dispatchEvent(new Event('input', {bubbles: true})); }
+    Fechar A Camada
+
+Peço para abrir o portão
+    Abrir O Bloco    gate
+    Click    css=[data-a="gt"][data-v="Aberto"]
+
+O Home Assistant informa que ${entidade} está ${estado}
+    Painel.Mudar Estado No Home Assistant    ${entidade}    ${estado}
+
+Toco duas vezes em dar ração
+    Abrir O Bloco    pet
+    Click    css=[data-a="feed"]
+    Click    css=[data-a="feed"]
+
+Mando o aspirador limpar
+    Click    css=[data-a="vac"][data-v="Limpando"]
+
+Abro a tela Conexão
+    Click    css=\#cfgBtn
+
+Vinculo lights:area_gourmet à entidade ${entidade}
+    Fill Text    css=input[data-ref="lights:area_gourmet"]    ${entidade}
+
+Exporto para o Home Assistant
+    Click    css=[data-a="haexp"]
+
+Peço a sugestão automática de vínculos
+    Click    css=[data-a="hasug"]
+
+# ---------- Então (complementos) ----------
+Vejo a chamada de demonstração
+    Wait For Elements State    css=\#banner    visible
+
+Não vejo a chamada de demonstração
+    Wait For Elements State    css=\#banner    hidden
+
+Vejo o cronômetro da chamada
+    Wait For Elements State    css=\#ctimer    visible
+
+Vejo "${texto}" na camada
+    Get Text    css=\#lb    *=    ${texto}
+
+O cartão de luzes está aceso
+    Wait For Condition    Classes    css=.tile:has(.open[data-g="lights"])    contains    active    timeout=3s
+
+O resumo do horário mostra "${a}" e "${b}"
+    Get Text    css=.item .schline span >> nth=0    *=    ${a}
+    Get Text    css=.item .schline span >> nth=0    *=    ${b}
+
+Vejo a cena ${nome} no rodapé
+    Get Element Count    css=.scn[data-a="srun"]:has-text("${nome}")    ==    1
+
+Existem ${n:\d+} regras a mais
+    ${esperado}=    Evaluate    ${REGRAS} + ${n}
+    Get Element Count    css=\#lb .item    ==    ${esperado}
+
+O botão das paredes oferece "${texto}"
+    Get Text    css=[data-pt="walls"]    *=    ${texto}
+
+A planta original está ligada
+    Get Attribute    css=[data-pt="orig"]    aria-pressed    ==    true
+
+A abertura selecionada é uma janela
+    Get Element Count    css=.op.sel    ==    1
+    Get Classes    css=.op.sel    contains    j
+
+Vejo as marcas de portas e janelas como antes
+    Get Element Count    css=.op    ==    ${MARCAS}
+
+Vejo uma marca a mais de portas e janelas
+    ${esperado}=    Evaluate    ${MARCAS} + 1
+    Get Element Count    css=.op    ==    ${esperado}
+
+O ícone ${ref} se moveu para a direita
+    ${b}=    Get BoundingBox    css=[data-mk="${ref}"]
+    Should Be True    abs(${b}[x] - ${X_ANTES}) > 30
+
+A posição do ícone ${ref} ficou guardada
+    ${cfg}=    LocalStorage Get Item    casa.cfg
+    ${pos}=    Evaluate    json.loads($cfg)['pos3']['${ref}']    json
+    Length Should Be    ${pos}    2
+
+O ícone ${ref} nasceu longe do canto da tela
+    ${b}=    Get BoundingBox    css=[data-mk="${ref}"]
+    Should Be True    ${b}[x] > 5
+
+A câmera 0 usa a imagem do Home Assistant
+    Get Attribute    css=.cam[data-c="0"] img.feed    src    *=    /api/camera_proxy_stream/camera.portao?token=abc
+
+O Home Assistant recebeu ${servico} para ${entidade} com ${campo} ${valor}
+    ${c}=    Painel.Aguardar Chamada    ${servico}    ${entidade}
+    Should Be Equal As Numbers    ${c}[data][${campo}]    ${valor}
+
+O Home Assistant recebeu ${n:\d+} chamadas ${servico}
+    Painel.Aguardar Quantidade De Chamadas    ${servico}    ${n}
+
+O Home Assistant desligou ${a}, ${b} e ${c}
+    Painel.Aguardar Entidades Do Servico    turn_off    ${{[$a, $b, $c]}}
+
+A conexão com o Home Assistant não está em verde
+    ${classes}=    Get Classes    css=\#cfgDot
+    Should Not Contain    ${classes}    on
+
+O vínculo lights:area_gourmet guardado é ${entidade}
+    ${cfg}=    LocalStorage Get Item    casa.ha
+    ${v}=    Evaluate    json.loads($cfg)['map']['lights:area_gourmet']    json
+    Should Be Equal    ${v}    ${entidade}
+
+O YAML dos scripts tem "${texto}"
+    Get Property    css=\#yamlScripts    value    *=    ${texto}
+
+O YAML das automações tem "${texto}"
+    Get Property    css=\#yamlAuto    value    *=    ${texto}
+
+O vínculo ${ref} foi sugerido como ${entidade}
+    ${cfg}=    LocalStorage Get Item    casa.ha
+    ${v}=    Evaluate    json.loads($cfg)['map']['${ref}']    json
+    Should Be Equal    ${v}    ${entidade}
+
+Espero ${ms:\d+} milissegundos
+    Sleep    ${ms}ms
+
+Fecho a camada
+    Fechar A Camada
+
+# ---------- login pelo Home Assistant (issue 41) ----------
+Que abri o painel com o endereço do Home Assistant e sem login
+    Painel.Limpar Chamadas
+    New Context    viewport={"width": 1280, "height": 800}
+    New Page    ${BASE}/index.html
+    ${cfg}=    Evaluate    json.dumps({'url': $HA_URL, 'map': $VINCULOS})    json
+    LocalStorage Set Item    casa.ha    ${cfg}
+    Reload
+    Wait For Elements State    css=.tile >> nth=0    attached
+
+Que entrei com o Home Assistant
+    Que abri o painel com o endereço do Home Assistant e sem login
+    Abro a tela Conexão
+    Toco em Entrar com o Home Assistant
+    Vejo a conexão com o Home Assistant em verde
+
+Toco em Entrar com o Home Assistant
+    Click    css=button[data-a="halogin"]
+
+Toco em Sair
+    Click    css=button[data-a="hadis"]
+
+O acesso do painel vence
+    Painel.Vencer Acessos
+    Marcar A Sessão Guardada Como Vencida
+
+O Home Assistant deixa de aceitar o acesso atual
+    Painel.Vencer Acessos
+
+O usuário encerra a sessão do painel no Home Assistant
+    Painel.Encerrar Sessoes
+    Marcar A Sessão Guardada Como Vencida
+
+Marcar A Sessão Guardada Como Vencida
+    ${cfg}=    LocalStorage Get Item    casa.ha
+    ${novo}=    Evaluate    json.dumps({**json.loads($cfg), 'auth': {**json.loads($cfg)['auth'], 'expires': 0}})    json
+    LocalStorage Set Item    casa.ha    ${novo}
+
+Volto do login com um state que o painel não pediu
+    Go To    ${BASE}/index.html?code=CODE-falso&state=nao-pedi
+    Wait For Elements State    css=.tile >> nth=0    attached
+
+A sessão ficou guardada sem token de longa duração
+    ${cfg}=    LocalStorage Get Item    casa.ha
+    ${c}=    Evaluate    json.loads($cfg)    json
+    Should Be Empty    ${c}[token]
+    Should Not Be Empty    ${c}[auth][refresh]
+
+Não há sessão guardada
+    ${cfg}=    LocalStorage Get Item    casa.ha
+    ${auth}=    Evaluate    json.loads($cfg).get('auth')    json
+    Should Be Equal    ${auth}    ${NONE}
+
+O endereço da página não tem mais o código do login
+    ${url}=    Get Url
+    Should Not Contain    ${url}    code=
+    Should Not Contain    ${url}    state=
+
+O Home Assistant recebeu o pedido de login do painel
+    ${log}=    Painel.Pedidos De Login
+    ${auth}=    Evaluate    [x for x in $log if x['op'] == 'authorize']
+    Should Not Be Empty    ${auth}
+    Should Be Equal    ${auth}[0][client_id]    ${BASE}/
+    Should Be Equal    ${auth}[0][redirect_uri]    ${BASE}/index.html
+
+O Home Assistant recebeu ${n:\d+} pedido de renovação
+    ${log}=    Painel.Pedidos De Login
+    ${r}=    Evaluate    [x for x in $log if x['op'] == 'token' and x['grant_type'] == 'refresh_token']
+    Length Should Be    ${r}    ${n}
+
+O Home Assistant encerrou a sessão do painel
+    Wait Until Keyword Succeeds    3s    0.2s    Painel Pediu Para Encerrar
+
+Painel Pediu Para Encerrar
+    ${log}=    Painel.Pedidos De Login
+    ${r}=    Evaluate    [x for x in $log if x['op'] == 'revoke' and x['token'].startswith('REFRESH-')]
+    Should Not Be Empty    ${r}
+
+Vejo o botão Entrar com o Home Assistant
+    Wait For Elements State    css=button[data-a="halogin"]    visible    timeout=10s
+
+A tela Conexão diz "${texto}"
+    Wait For Elements State    css=\#lb >> text=${texto}    visible    timeout=10s

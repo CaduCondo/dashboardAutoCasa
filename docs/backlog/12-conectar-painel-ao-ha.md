@@ -4,7 +4,7 @@ labels: tipo:infra, area:painel, prioridade:alta
 column: Pronto para fazer
 ---
 ## Contexto
-Criar o token de longa duração, abrir Conexão no painel e vincular os primeiros dispositivos (luzes).
+Abrir Conexão no painel, entrar com o login do Home Assistant (#41; não precisa mais de token) e vincular os primeiros dispositivos (luzes).
 
 ## Critérios de aceite
 - [ ] Bolinha verde na tela Conexão

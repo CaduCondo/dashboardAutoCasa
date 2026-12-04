@@ -1,0 +1,32 @@
+name: Release
+
+# Ao marcar uma versão (git tag v1.2.0 && git push origin v1.2.0) gera o zip do painel e publica na página de Releases.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    name: Gerar o zip do painel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:unit
+      - name: Montar o zip só com o que o painel usa
+        run: |
+          mkdir -p dist/painel
+          cp -r index.html config.example.js css js vendor dist/painel/
+          (cd dist && zip -rq "painel-${GITHUB_REF_NAME}.zip" painel)
+      - name: Publicar a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "dist/painel-${GITHUB_REF_NAME}.zip" --title "Painel da Casa $GITHUB_REF_NAME" --generate-notes
