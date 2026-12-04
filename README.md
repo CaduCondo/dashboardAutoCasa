@@ -47,18 +47,17 @@ docs/                 instalação, integrações, revisão e a planta usada
 
 ## Como trabalhamos
 
-Ciclo de trabalho, Kanban, commits e branches: [docs/PROCESSO.md](docs/PROCESSO.md). Fases e dependências: [docs/ROADMAP.md](docs/ROADMAP.md). Rascunhos das issues: [docs/backlog/](docs/backlog/).
+Ciclo de trabalho, Kanban, commits e branches: [docs/PROCESSO.md](docs/PROCESSO.md). Fases e dependências: [docs/ROADMAP.md](docs/ROADMAP.md). Publicar e testar em produção: [docs/PRODUCAO.md](docs/PRODUCAO.md). Rascunhos das issues: [docs/backlog/](docs/backlog/).
 
 ## Testes
 
 ```bash
 npm run test:unit   # 25 testes de lógica, sem navegador
-npm run test:e2e    # testes funcionais no navegador com um Home Assistant simulado
+npm run test:robot  # 27 cenários BDD no navegador, com um Home Assistant simulado
 npm run lint
 ```
 
-Os testes funcionais precisam do Chromium do Playwright: `npx playwright install chromium`
-(ou `CHROMIUM_PATH=/caminho/do/chrome npm run test:e2e`).
+Os testes funcionais usam Robot Framework: veja [docs/TESTES.md](docs/TESTES.md) para instalar. Para usar um Chromium já instalado: `CHROMIUM_PATH=/caminho/do/chrome npm run test:robot`.
 
 ## O que ainda depende de você
 

@@ -49,17 +49,3 @@ jobs:
           name: relatorio-robot
           path: results/robot
           retention-days: 14
-
-  e2e-js:
-    name: Testes funcionais em JavaScript (até portar tudo para Robot, issue 26)
-    needs: logica
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
