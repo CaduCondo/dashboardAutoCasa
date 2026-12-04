@@ -176,3 +176,37 @@ test('migrateRefs: converte vínculos, posições e cenas do formato antigo', ()
   assert.equal(old.map['lights:1'], 'light.cozinha', 'não altera o original');
   assert.deepEqual(L.migrateRefs(g, m), m, 'rodar de novo não muda nada');
 });
+
+/* login pelo Home Assistant (issue 41) */
+test('auth: client_id é a origem do painel e o redirect é a própria página, sem query', () => {
+  const page = 'http://192.168.0.10:8123/local/painel/index.html?code=x#planta';
+  assert.equal(L.auth.clientId(page), 'http://192.168.0.10:8123/');
+  assert.equal(L.auth.redirectUri(page), 'http://192.168.0.10:8123/local/painel/index.html');
+});
+test('auth: endereço de autorização leva client_id, redirect e state', () => {
+  const u = new URL(L.auth.authorizeUrl('http://ha.local:8123/', 'http://ha.local:8123/local/painel/index.html', 'abc'));
+  assert.equal(u.origin + u.pathname, 'http://ha.local:8123/auth/authorize');
+  assert.equal(u.searchParams.get('client_id'), 'http://ha.local:8123/');
+  assert.equal(u.searchParams.get('redirect_uri'), 'http://ha.local:8123/local/painel/index.html');
+  assert.equal(u.searchParams.get('state'), 'abc');
+  assert.equal(u.searchParams.get('response_type'), 'code');
+});
+test('auth: lê a volta do login e ignora página sem código', () => {
+  assert.deepEqual(L.auth.readCallback('?code=123&state=xyz'), { code: '123', state: 'xyz' });
+  assert.equal(L.auth.readCallback(''), null);
+  assert.equal(L.auth.readCallback('?state=xyz'), null);
+});
+test('auth: sessão vence 1 minuto antes e a renovação mantém o refresh token', () => {
+  const s1 = L.auth.session({ access_token: 'A', refresh_token: 'R', expires_in: 1800 }, 1000);
+  assert.deepEqual(s1, { access: 'A', refresh: 'R', expires: 1000 + 1740 * 1000 });
+  assert.equal(L.auth.expired(s1, 1000), false);
+  assert.equal(L.auth.expired(s1, s1.expires), true);
+  const s2 = L.auth.session({ access_token: 'B', expires_in: 1800 }, 5000, s1);
+  assert.equal(s2.refresh, 'R');
+  assert.equal(L.auth.expired(null, 0), true);
+});
+test('auth: corpo do formulário e endereço padrão quando hospedado no Home Assistant', () => {
+  assert.equal(L.auth.form({ grant_type: 'authorization_code', code: 'a b', client_id: 'http://x/' }), 'grant_type=authorization_code&code=a+b&client_id=http%3A%2F%2Fx%2F');
+  assert.equal(L.auth.defaultHaUrl({ pathname: '/local/painel/index.html', origin: 'http://ha:8123' }), 'http://ha:8123');
+  assert.equal(L.auth.defaultHaUrl({ pathname: '/index.html', origin: 'http://127.0.0.1:8080' }), '');
+});

@@ -164,6 +164,32 @@
   const WEEK = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
 
+
+  /* Login pelo próprio Home Assistant (OAuth2 + IndieAuth): https://developers.home-assistant.io/docs/auth_api/
+     O client_id é o endereço do painel; o redirect precisa estar no mesmo host e porta. */
+  const auth = {
+    clientId: pageUrl => new URL(pageUrl).origin + '/',
+    redirectUri: pageUrl => { const u = new URL(pageUrl); return u.origin + u.pathname; },
+    authorizeUrl(haUrl, pageUrl, state) {
+      const q = new URLSearchParams({ response_type: 'code', client_id: auth.clientId(pageUrl), redirect_uri: auth.redirectUri(pageUrl), state });
+      return haUrl.replace(/\/+$/, '') + '/auth/authorize?' + q.toString();
+    },
+    /** corpo application/x-www-form-urlencoded para /auth/token e /auth/revoke */
+    form: o => new URLSearchParams(o).toString(),
+    /** ?code=...&state=... na volta do login; null se não for uma volta de login */
+    readCallback(search) {
+      const q = new URLSearchParams(search || '');
+      return q.get('code') ? { code: q.get('code'), state: q.get('state') || '' } : null;
+    },
+    /** resposta do /auth/token -> sessão guardada. A renovação não traz refresh_token: mantém o anterior. */
+    session(resp, now, prev) {
+      return { access: resp.access_token, refresh: resp.refresh_token || (prev && prev.refresh) || '', expires: now + Math.max(0, (+resp.expires_in || 0) - 60) * 1000 };
+    },
+    expired: (sess, now) => !sess || !sess.access || now >= sess.expires,
+    /** painel servido pelo próprio Home Assistant (/local/...): o endereço é o mesmo da página */
+    defaultHaUrl: loc => (loc && /^\/local\//.test(loc.pathname) ? loc.origin : '')
+  };
+
   /* Referência estável de um dispositivo: "grupo:id". O id não muda quando a lista é reordenada ou ganha itens. */
   const refOf = (g, it) => g.id + ':' + it.id;
   function findItem(groups, ref) {
@@ -277,5 +303,5 @@
     return { scriptsYaml: toYaml(scripts), automationsYaml: toYaml(automations), warnings };
   }
 
-  return { opRect, opHoriz, subRect, snapToWall, DOMAINS, FIELDS, domainOf, serviceFor, applyState, camUrl, toYaml, slug, exportHA, actionCalls, refOf, findItem, checkIds, upgradeRef, migrateRefs };
+  return { opRect, opHoriz, subRect, snapToWall, DOMAINS, FIELDS, domainOf, serviceFor, applyState, camUrl, toYaml, slug, exportHA, actionCalls, refOf, findItem, checkIds, upgradeRef, migrateRefs, auth };
 });
