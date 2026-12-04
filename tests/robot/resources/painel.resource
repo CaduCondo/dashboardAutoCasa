@@ -422,3 +422,87 @@ Espero ${ms:\d+} milissegundos
 
 Fecho a camada
     Fechar A Camada
+
+# ---------- login pelo Home Assistant (issue 41) ----------
+Que abri o painel com o endereço do Home Assistant e sem login
+    Painel.Limpar Chamadas
+    New Context    viewport={"width": 1280, "height": 800}
+    New Page    ${BASE}/index.html
+    ${cfg}=    Evaluate    json.dumps({'url': $HA_URL, 'map': $VINCULOS})    json
+    LocalStorage Set Item    casa.ha    ${cfg}
+    Reload
+    Wait For Elements State    css=.tile >> nth=0    attached
+
+Que entrei com o Home Assistant
+    Que abri o painel com o endereço do Home Assistant e sem login
+    Abro a tela Conexão
+    Toco em Entrar com o Home Assistant
+    Vejo a conexão com o Home Assistant em verde
+
+Toco em Entrar com o Home Assistant
+    Click    css=button[data-a="halogin"]
+
+Toco em Sair
+    Click    css=button[data-a="hadis"]
+
+O acesso do painel vence
+    Painel.Vencer Acessos
+    Marcar A Sessão Guardada Como Vencida
+
+O Home Assistant deixa de aceitar o acesso atual
+    Painel.Vencer Acessos
+
+O usuário encerra a sessão do painel no Home Assistant
+    Painel.Encerrar Sessoes
+    Marcar A Sessão Guardada Como Vencida
+
+Marcar A Sessão Guardada Como Vencida
+    ${cfg}=    LocalStorage Get Item    casa.ha
+    ${novo}=    Evaluate    json.dumps({**json.loads($cfg), 'auth': {**json.loads($cfg)['auth'], 'expires': 0}})    json
+    LocalStorage Set Item    casa.ha    ${novo}
+
+Volto do login com um state que o painel não pediu
+    Go To    ${BASE}/index.html?code=CODE-falso&state=nao-pedi
+    Wait For Elements State    css=.tile >> nth=0    attached
+
+A sessão ficou guardada sem token de longa duração
+    ${cfg}=    LocalStorage Get Item    casa.ha
+    ${c}=    Evaluate    json.loads($cfg)    json
+    Should Be Empty    ${c}[token]
+    Should Not Be Empty    ${c}[auth][refresh]
+
+Não há sessão guardada
+    ${cfg}=    LocalStorage Get Item    casa.ha
+    ${auth}=    Evaluate    json.loads($cfg).get('auth')    json
+    Should Be Equal    ${auth}    ${NONE}
+
+O endereço da página não tem mais o código do login
+    ${url}=    Get Url
+    Should Not Contain    ${url}    code=
+    Should Not Contain    ${url}    state=
+
+O Home Assistant recebeu o pedido de login do painel
+    ${log}=    Painel.Pedidos De Login
+    ${auth}=    Evaluate    [x for x in $log if x['op'] == 'authorize']
+    Should Not Be Empty    ${auth}
+    Should Be Equal    ${auth}[0][client_id]    ${BASE}/
+    Should Be Equal    ${auth}[0][redirect_uri]    ${BASE}/index.html
+
+O Home Assistant recebeu ${n:\d+} pedido de renovação
+    ${log}=    Painel.Pedidos De Login
+    ${r}=    Evaluate    [x for x in $log if x['op'] == 'token' and x['grant_type'] == 'refresh_token']
+    Length Should Be    ${r}    ${n}
+
+O Home Assistant encerrou a sessão do painel
+    Wait Until Keyword Succeeds    3s    0.2s    Painel Pediu Para Encerrar
+
+Painel Pediu Para Encerrar
+    ${log}=    Painel.Pedidos De Login
+    ${r}=    Evaluate    [x for x in $log if x['op'] == 'revoke' and x['token'].startswith('REFRESH-')]
+    Should Not Be Empty    ${r}
+
+Vejo o botão Entrar com o Home Assistant
+    Wait For Elements State    css=button[data-a="halogin"]    visible    timeout=10s
+
+A tela Conexão diz "${texto}"
+    Wait For Elements State    css=\#lb >> text=${texto}    visible    timeout=10s

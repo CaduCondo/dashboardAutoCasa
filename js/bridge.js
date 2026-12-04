@@ -1,7 +1,9 @@
 /* Ligação com o Home Assistant (WebSocket). Sem configuração, o painel roda em modo demonstração. */
 (function () {
   'use strict';
-  const LS = 'casa.ha';
+  const LS = 'casa.ha', LS_STATE = 'casa.ha.state';
+  const A = Logic.auth;
+  let fileToken = false, refreshing = null, triedRefresh = false, access = '', gen = 0;
   let cfg = loadCfg(), ws = null, seq = 1, pend = {}, states = {}, status = 'off', msg = '', last = null;
   let inbound = false, soonT = null, retryT = null, retry = 0, showExport = false;
 
@@ -10,11 +12,14 @@
     let s = {};
     try { s = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { /* sem armazenamento */ }
     const map = Object.assign({}, base.entities || {}, s.map || {});
+    // Token em arquivo é ignorado: config.local.js dentro de config/www fica público em /local/ (issue 41).
+    fileToken = !!base.token;
     // vínculos antigos ("lights:0") passam a usar o id fixo do dispositivo ("lights:sala_de_estar")
-    return { url: s.url || base.haUrl || '', token: s.token || base.token || '', map: Logic.migrateRefs(GROUPS, { map }).map };
+    return { url: s.url || base.haUrl || A.defaultHaUrl(location), token: s.token || '', auth: s.auth || null, map: Logic.migrateRefs(GROUPS, { map }).map };
   }
   function persist() { try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) { /* ignorar */ } }
-  const enabled = () => !!(cfg.url && cfg.token);
+  const enabled = () => !!(cfg.url && (cfg.token || (cfg.auth && cfg.auth.refresh)));
+  const base = () => cfg.url.replace(/\/+$/, '');
   const wsUrl = () => cfg.url.replace(/\/+$/, '').replace(/^http/, 'ws') + '/api/websocket';
 
   function setStatus(s, m) {
@@ -98,10 +103,14 @@
     });
   }
   function handle(m) {
-    if (m.type === 'auth_required') ws.send(JSON.stringify({ type: 'auth', access_token: cfg.token }));
-    else if (m.type === 'auth_invalid') { retry = -1; setStatus('error', 'Token recusado pelo Home Assistant.'); }
-    else if (m.type === 'auth_ok') {
-      retry = 0;
+    if (m.type === 'auth_required') ws.send(JSON.stringify({ type: 'auth', access_token: access }));
+    else if (m.type === 'auth_invalid') {
+      retry = -1;
+      if (cfg.token) setStatus('error', 'Token recusado pelo Home Assistant.');
+      else if (!triedRefresh) { triedRefresh = true; cfg.auth.expires = 0; retry = 0; connect(); }
+      else endSession('Sua sessão no Home Assistant terminou. Toque em Entrar com o Home Assistant.');
+    } else if (m.type === 'auth_ok') {
+      retry = 0; triedRefresh = false;
       send({ type: 'get_states' }).then(r => {
         states = {}; (r.result || []).forEach(e => { states[e.entity_id] = e; });
         setStatus('on', (r.result || []).length + ' entidades encontradas.');
@@ -115,14 +124,69 @@
     }
   }
   function disconnect() {
-    clearTimeout(retryT);
+    gen++; clearTimeout(retryT);
     if (ws) { const w = ws; ws = null; w.onclose = null; try { w.close(); } catch (e) { /* ignorar */ } }
     pend = {};
   }
+  /* sessão do login: troca o código, renova o acesso e encerra */
+  function postForm(path, body) {
+    return fetch(base() + path, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: A.form(body) })
+      .then(r => r.ok ? r.json() : r.json().catch(() => ({})).then(j => Promise.reject(new Error(j.error_description || j.error || ('HTTP ' + r.status)))));
+  }
+  function getAccess() {
+    if (cfg.token) return Promise.resolve(cfg.token);
+    if (!A.expired(cfg.auth, Date.now())) return Promise.resolve(cfg.auth.access);
+    if (!refreshing) {
+      refreshing = postForm('/auth/token', { grant_type: 'refresh_token', refresh_token: cfg.auth.refresh, client_id: A.clientId(location.href) })
+        .then(r => { cfg.auth = A.session(r, Date.now(), cfg.auth); persist(); return cfg.auth.access; })
+        .finally(() => { refreshing = null; });
+    }
+    return refreshing;
+  }
+  function endSession(m) {
+    cfg.auth = null; persist(); disconnect(); last = null; retry = -1;
+    setStatus('error', m);
+  }
+  function login() {
+    const url = document.getElementById('haUrl').value.trim();
+    if (!/^https?:\/\//.test(url)) { setStatus('error', 'Coloque o endereço completo, começando com http:// ou https://'); return; }
+    cfg.url = url; cfg.token = ''; persist();
+    const st = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+    try { sessionStorage.setItem(LS_STATE, st); } catch (e) { /* sem armazenamento */ }
+    location.assign(A.authorizeUrl(cfg.url, location.href, st));
+  }
+  /** volta do login: ?code=...&state=... */
+  function finishLogin() {
+    const cb = A.readCallback(location.search);
+    if (!cb) return Promise.resolve();
+    let expected = null;
+    try { expected = sessionStorage.getItem(LS_STATE); sessionStorage.removeItem(LS_STATE); } catch (e) { /* sem armazenamento */ }
+    history.replaceState(null, '', A.redirectUri(location.href) + location.hash);
+    if (!expected || cb.state !== expected || !cfg.url) { setStatus('error', 'O login não foi concluído (resposta inesperada). Tente entrar de novo.'); return Promise.resolve(); }
+    setStatus('connecting', 'Concluindo o login…');
+    return postForm('/auth/token', { grant_type: 'authorization_code', code: cb.code, client_id: A.clientId(location.href) })
+      .then(r => { cfg.auth = A.session(r, Date.now()); cfg.token = ''; persist(); toast('Login feito no Home Assistant'); })
+      .catch(e => setStatus('error', 'O Home Assistant recusou o login: ' + e.message));
+  }
+  function logout() {
+    const s = cfg.auth;
+    if (s && s.refresh) postForm('/auth/revoke', { token: s.refresh }).catch(() => { /* o Home Assistant responde 200 mesmo assim */ });
+    cfg.auth = null; cfg.token = ''; persist(); disconnect(); last = null;
+    setStatus('off', 'Você saiu. O painel voltou ao modo demonstração.');
+  }
+
   function connect() {
     disconnect();
     if (!enabled()) { setStatus('off', ''); return; }
     setStatus('connecting', 'Conectando…');
+    const g = gen;
+    getAccess().then(tok => { if (g !== gen) return; access = tok; open_(); }, e => {
+      if (g !== gen) return;
+      if (/HTTP 4|invalid/i.test(e.message)) endSession('Sua sessão no Home Assistant terminou. Toque em Entrar com o Home Assistant.');
+      else { setStatus('error', 'Não foi possível falar com o Home Assistant. Confira o endereço.'); retry = Math.min(retry + 1, 6); retryT = setTimeout(connect, Math.min(30000, 1000 * Math.pow(2, retry))); }
+    });
+  }
+  function open_() {
     let w;
     try { w = new WebSocket(wsUrl()); } catch (e) { setStatus('error', 'Endereço inválido.'); return; }
     ws = w;
@@ -170,18 +234,27 @@
     const label = { on: 'Conectado', connecting: 'Conectando…', error: 'Erro', off: enabled() ? 'Desconectado' : 'Modo demonstração' }[status];
     const dls = Object.keys(Logic.DOMAINS).map(k => `<datalist id='dl-${k}'>${Object.keys(states).filter(e => Logic.DOMAINS[k].includes(Logic.domainOf(e))).sort().map(e => `<option value='${esc(e)}'>`).join('')}</datalist>`).join('');
     const rows = all.map(r => `<div class='item'><div class='row'><div class='info'><b>${esc(r.name)}</b><span>${esc(r.group)}</span></div><label class='fld' style='flex:0 0 250px'><input list='dl-${r.k}' data-a='hamap' data-ref='${r.ref}' value='${esc(cfg.map[r.ref] || '')}' placeholder='${(Logic.DOMAINS[r.k] || ['entidade'])[0]}.exemplo' style='width:100%'></label></div></div>`).join('');
+    const logged = !!(cfg.auth && cfg.auth.refresh);
+    const how = cfg.token ? 'Entrando com token de longa duração (modo avançado).' : logged ? 'Entrando com o login do Home Assistant. A sessão pode ser encerrada aqui em Sair ou no seu perfil do Home Assistant.' : 'Toque em Entrar: a tela de login do Home Assistant abre, e depois você volta para cá. Nenhum token fica guardado em arquivo.';
+    const warn = fileToken ? `<span class='note' style='padding:0'>O token do config.local.js foi ignorado: esse arquivo fica aberto para qualquer um na rede quando o painel está dentro do Home Assistant. Apague o token de lá.</span>` : '';
     return `<div class='item'><div class='row' style='flex-direction:column;align-items:stretch;gap:10px'>
       <label class='fld'>Endereço do Home Assistant<input id='haUrl' type='url' style='width:100%' placeholder='http://homeassistant.local:8123' value='${esc(cfg.url)}'></label>
-      <label class='fld'>Token de acesso de longa duração<input id='haTok' type='password' autocomplete='off' style='width:100%' value='${esc(cfg.token)}'></label>
-      <div class='ctl'><button class='btn primary' data-a='hacon'>Conectar</button><button class='btn' data-a='hadis'>Desconectar</button><span class='pill'><span class='dot ${status}'></span> ${label}</span></div>
-      <span class='note' style='padding:0'>${esc(msg)}</span></div></div>
+      <div class='ctl'>${logged || cfg.token ? `<button class='btn primary' data-a='hacon'>Reconectar</button><button class='btn' data-a='hadis'>Sair</button>` : `<button class='btn primary' data-a='halogin'>Entrar com o Home Assistant</button>`}<span class='pill'><span class='dot ${status}'></span> ${label}</span></div>
+      <span class='note' style='padding:0'>${esc(how)}</span>${warn}
+      <span class='note' style='padding:0'>${esc(msg)}</span>
+      <details><summary class='note' style='padding:0;cursor:pointer'>Avançado: token de longa duração</summary>
+        <label class='fld'>Token (fica só neste navegador; use para testes)<input id='haTok' type='password' autocomplete='off' style='width:100%' value='${esc(cfg.token)}'></label>
+        <div class='ctl'><button class='btn small' data-a='hatok'>Conectar com token</button></div>
+      </details></div></div>
       <div class='item'><div class='row'><div class='info'><b>Vínculos</b><span>${mapped} de ${all.length} dispositivos ligados a uma entidade</span></div><div class='ctl'><button class='btn small' data-a='hasug' ${status === 'on' ? '' : 'disabled'}>Sugerir automaticamente</button><button class='btn small' data-a='haexp'>${showExport ? 'Ocultar' : 'Exportar para o Home Assistant'}</button></div></div></div>
       ${showExport ? exportBlock() : ''}${dls}${rows}`;
   }
   function viewAct(a, t) {
     switch (a) {
-      case 'hacon': cfg.url = document.getElementById('haUrl').value.trim(); cfg.token = document.getElementById('haTok').value.trim(); persist(); connect(); return true;
-      case 'hadis': cfg.token = ''; persist(); disconnect(); last = null; setStatus('off', 'Desconectado. O painel voltou ao modo demonstração.'); return true;
+      case 'halogin': login(); return true;
+      case 'hacon': cfg.url = document.getElementById('haUrl').value.trim(); persist(); triedRefresh = false; retry = 0; connect(); return true;
+      case 'hatok': cfg.url = document.getElementById('haUrl').value.trim(); cfg.token = document.getElementById('haTok').value.trim(); cfg.auth = null; persist(); retry = 0; connect(); return true;
+      case 'hadis': logout(); return true;
       case 'hasug': suggest(); return true;
       case 'haexp': showExport = !showExport; return true;
       case 'hacopy': {
@@ -201,9 +274,11 @@
     return true;
   }
   function start() {
-    if (!enabled()) return;
-    call = false; updateBanner();
-    connect();
+    finishLogin().then(() => {
+      if (!enabled()) return;
+      call = false; updateBanner();
+      connect();
+    });
   }
 
   window.Bridge = { start, afterRefresh, soon, camSrc, html, viewAct, viewInput, enabled, status: () => status, _state: () => ({ cfg, states }) };
