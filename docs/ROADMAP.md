@@ -2,13 +2,13 @@
 
 Atualizado a cada Pull Request que muda a situação de uma fase. O quadro Kanban mostra o dia a dia; este arquivo mostra o caminho e o que depende de quê.
 
-Situação em **19/11/2026** (atualizado no Pull Request que fechou a issue #25).
+Situação em **25/11/2026** (Fase 1 concluída; a Fase 2 é a próxima).
 
 ## Visão geral
 
 ```mermaid
 flowchart LR
-  F0[Fase 0<br/>Fundação<br/>feita] --> F1[Fase 1<br/>Qualidade e processo<br/>em andamento]
+  F0[Fase 0<br/>Fundação<br/>feita] --> F1[Fase 1<br/>Qualidade e processo<br/>feita]
   F1 --> F2[Fase 2<br/>Luzes e conexão real]
   F2 --> F3[Fase 3<br/>Demais aparelhos]
   F2 --> F4[Fase 4<br/>Automação e voz]
@@ -21,15 +21,15 @@ flowchart LR
 
 Painel de demonstração, planta 3D com editor de portas e janelas, cenas, regras, horários, ponte com o Home Assistant, testes (lógica e funcionais), documentação, repositório e backlog.
 
-## Fase 1: Qualidade e processo (em andamento)
+## Fase 1: Qualidade e processo (feita)
 
 | Issue | O quê | Estado |
 |---|---|---|
 | #27 | Processo de trabalho e roadmap | feito |
-| #24 | Testes BDD com Robot Framework e GitHub Actions | feito (11 cenários; o restante em #26) |
+| #24 | Testes BDD com Robot Framework e GitHub Actions | feito |
 | #25 | Kanban atualizado automaticamente | feito (testado com o quadro real em 19/11/2026) |
-| #26 | Portar os 27 testes JavaScript para Robot | backlog |
-| #28 | Fluxo de produção e teste de fumaça | backlog |
+| #26 | Portar os 27 testes JavaScript para Robot | feito (27 cenários; versão JS removida) |
+| #28 | Fluxo de produção e teste de fumaça | feito (docs/PRODUCAO.md) |
 
 Saída da fase: todo Pull Request passa por testes automáticos, e o quadro se atualiza sozinho.
 

@@ -14,7 +14,7 @@ Desenvolver → Testar → Commitar → Testar → Produção → Testar → (vo
 | **Testar** | `npm run lint`, testes de lógica e o Robot Framework (BDD) local. | Ambiente de desenvolvimento | `estado:andamento` |
 | **Commitar** | Commits pequenos e separados, com `Refs #N`. | Branch | `estado:andamento` |
 | **Testar** | O GitHub Actions repete tudo no Pull Request. Só segue se estiver verde. | GitHub Actions | `estado:teste` |
-| **Produção** | Merge na `main` e publicação no painel real (ver `docs/PRODUCAO.md` quando existir). | `main` / Home Assistant da casa | `estado:teste` |
+| **Produção** | Merge na `main` e publicação no painel real (ver [PRODUCAO.md](PRODUCAO.md)). | `main` / Home Assistant da casa | `estado:teste` |
 | **Testar** | Teste de fumaça em produção (e, quando há aparelhos, teste com o usuário). | Painel real | `estado:feito` só se passar |
 
 Regra de ouro: **nada é "Feito" sem teste verde depois da produção.** Se falhar, volta para `estado:andamento` com um comentário dizendo o que falhou.

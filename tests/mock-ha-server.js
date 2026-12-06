@@ -2,7 +2,7 @@
 /* Home Assistant falso como processo separado, para o Robot Framework.
  * Imprime uma linha JSON com os endereços e aceita comandos de teste por HTTP:
  *   GET  /calls            chamadas de serviço recebidas
- *   POST /reset            apaga as chamadas guardadas
+ *   POST /reset            apaga as chamadas guardadas e volta os estados ao início
  *   POST /state            corpo {"entity":"light.x","state":"on","attributes":{}} muda o estado e avisa o painel */
 const http = require('http');
 const { startMockHA } = require('./mock-ha.js');
@@ -22,13 +22,17 @@ const INICIAL = {
 };
 
 startMockHA(INICIAL).then(ha => {
+  const restaurar = () => {
+    Object.keys(ha.states).forEach(k => { delete ha.states[k]; });
+    Object.entries(INICIAL).forEach(([id, v]) => { ha.states[id] = { entity_id: id, state: v.state, attributes: v.attributes || {} }; });
+  };
   const ctl = http.createServer((req, res) => {
     let corpo = '';
     req.on('data', d => { corpo += d; });
     req.on('end', () => {
       res.setHeader('Content-Type', 'application/json');
       if (req.method === 'GET' && req.url === '/calls') return res.end(JSON.stringify(ha.calls));
-      if (req.method === 'POST' && req.url === '/reset') { ha.calls.length = 0; return res.end('{}'); }
+      if (req.method === 'POST' && req.url === '/reset') { ha.calls.length = 0; restaurar(); return res.end('{}'); }
       if (req.method === 'POST' && req.url === '/state') {
         const m = JSON.parse(corpo || '{}');
         ha.setState(m.entity, m.state, m.attributes || {});
