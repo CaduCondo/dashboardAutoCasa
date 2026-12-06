@@ -12,9 +12,11 @@ ${BASE}           ${EMPTY}
 ${HA_URL}         ${EMPTY}
 ${HA_CONTROLE}    ${EMPTY}
 ${TOKEN_CERTO}    TESTTOKEN
-&{VINCULOS}       lights:0=light.sala_de_estar    lights:1=light.cozinha    blinds:0=cover.persiana_suite_1    ac:0=climate.daikin_sala
-...               tv:0=media_player.tv_sala    gate:0=cover.portao    call:0=binary_sensor.interfone    irrig:0=switch.irrigacao_frente
-...               pet:0=button.racao    pet:1=vacuum.aspirador    cam:0=camera.portao
+&{VINCULOS}       lights:sala_de_estar=light.sala_de_estar    lights:cozinha=light.cozinha    blinds:suite_1=cover.persiana_suite_1    ac:sala_de_estar=climate.daikin_sala
+...               tv:sala=media_player.tv_sala    gate:portao=cover.portao    call:interfone=binary_sensor.interfone    irrig:jardim_frente=switch.irrigacao_frente
+...               pet:alimentador=button.racao    pet:aspirador=vacuum.aspirador    cam:0=camera.portao
+# Formato usado até a versão 1.0 (posição na lista). O painel tem que continuar entendendo.
+&{VINCULOS_ANTIGOS}    lights:0=light.sala_de_estar    lights:1=light.cozinha    ac:0=climate.daikin_sala    gate:0=cover.portao
 
 &{SEM_VINCULOS}
 
@@ -188,6 +190,12 @@ Que abri o painel conectado sem nenhum vínculo
     Abrir Painel Conectado Ao Home Assistant    vinculos=${SEM_VINCULOS}
     Wait For Elements State    css=\#cfgDot.on    attached    timeout=10s
 
+Que abri o painel com vínculos salvos no formato antigo
+    Abrir Painel Conectado Ao Home Assistant    vinculos=${VINCULOS_ANTIGOS}
+
+O campo do vínculo ${ref} mostra ${entidade}
+    Get Property    css=input[data-ref="${ref}"]    value    ==    ${entidade}
+
 # ---------- Quando (complementos) ----------
 Atendo a chamada do interfone
     Click    css=\#banner [data-a="ans"]
@@ -310,8 +318,8 @@ Mando o aspirador limpar
 Abro a tela Conexão
     Click    css=\#cfgBtn
 
-Vinculo lights:2 à entidade ${entidade}
-    Fill Text    css=input[data-ref="lights:2"]    ${entidade}
+Vinculo lights:area_gourmet à entidade ${entidade}
+    Fill Text    css=input[data-ref="lights:area_gourmet"]    ${entidade}
 
 Exporto para o Home Assistant
     Click    css=[data-a="haexp"]
@@ -393,9 +401,9 @@ A conexão com o Home Assistant não está em verde
     ${classes}=    Get Classes    css=\#cfgDot
     Should Not Contain    ${classes}    on
 
-O vínculo lights:2 guardado é ${entidade}
+O vínculo lights:area_gourmet guardado é ${entidade}
     ${cfg}=    LocalStorage Get Item    casa.ha
-    ${v}=    Evaluate    json.loads($cfg)['map']['lights:2']    json
+    ${v}=    Evaluate    json.loads($cfg)['map']['lights:area_gourmet']    json
     Should Be Equal    ${v}    ${entidade}
 
 O YAML dos scripts tem "${texto}"
@@ -414,3 +422,87 @@ Espero ${ms:\d+} milissegundos
 
 Fecho a camada
     Fechar A Camada
+
+# ---------- login pelo Home Assistant (issue 41) ----------
+Que abri o painel com o endereço do Home Assistant e sem login
+    Painel.Limpar Chamadas
+    New Context    viewport={"width": 1280, "height": 800}
+    New Page    ${BASE}/index.html
+    ${cfg}=    Evaluate    json.dumps({'url': $HA_URL, 'map': $VINCULOS})    json
+    LocalStorage Set Item    casa.ha    ${cfg}
+    Reload
+    Wait For Elements State    css=.tile >> nth=0    attached
+
+Que entrei com o Home Assistant
+    Que abri o painel com o endereço do Home Assistant e sem login
+    Abro a tela Conexão
+    Toco em Entrar com o Home Assistant
+    Vejo a conexão com o Home Assistant em verde
+
+Toco em Entrar com o Home Assistant
+    Click    css=button[data-a="halogin"]
+
+Toco em Sair
+    Click    css=button[data-a="hadis"]
+
+O acesso do painel vence
+    Painel.Vencer Acessos
+    Marcar A Sessão Guardada Como Vencida
+
+O Home Assistant deixa de aceitar o acesso atual
+    Painel.Vencer Acessos
+
+O usuário encerra a sessão do painel no Home Assistant
+    Painel.Encerrar Sessoes
+    Marcar A Sessão Guardada Como Vencida
+
+Marcar A Sessão Guardada Como Vencida
+    ${cfg}=    LocalStorage Get Item    casa.ha
+    ${novo}=    Evaluate    json.dumps({**json.loads($cfg), 'auth': {**json.loads($cfg)['auth'], 'expires': 0}})    json
+    LocalStorage Set Item    casa.ha    ${novo}
+
+Volto do login com um state que o painel não pediu
+    Go To    ${BASE}/index.html?code=CODE-falso&state=nao-pedi
+    Wait For Elements State    css=.tile >> nth=0    attached
+
+A sessão ficou guardada sem token de longa duração
+    ${cfg}=    LocalStorage Get Item    casa.ha
+    ${c}=    Evaluate    json.loads($cfg)    json
+    Should Be Empty    ${c}[token]
+    Should Not Be Empty    ${c}[auth][refresh]
+
+Não há sessão guardada
+    ${cfg}=    LocalStorage Get Item    casa.ha
+    ${auth}=    Evaluate    json.loads($cfg).get('auth')    json
+    Should Be Equal    ${auth}    ${NONE}
+
+O endereço da página não tem mais o código do login
+    ${url}=    Get Url
+    Should Not Contain    ${url}    code=
+    Should Not Contain    ${url}    state=
+
+O Home Assistant recebeu o pedido de login do painel
+    ${log}=    Painel.Pedidos De Login
+    ${auth}=    Evaluate    [x for x in $log if x['op'] == 'authorize']
+    Should Not Be Empty    ${auth}
+    Should Be Equal    ${auth}[0][client_id]    ${BASE}/
+    Should Be Equal    ${auth}[0][redirect_uri]    ${BASE}/index.html
+
+O Home Assistant recebeu ${n:\d+} pedido de renovação
+    ${log}=    Painel.Pedidos De Login
+    ${r}=    Evaluate    [x for x in $log if x['op'] == 'token' and x['grant_type'] == 'refresh_token']
+    Length Should Be    ${r}    ${n}
+
+O Home Assistant encerrou a sessão do painel
+    Wait Until Keyword Succeeds    3s    0.2s    Painel Pediu Para Encerrar
+
+Painel Pediu Para Encerrar
+    ${log}=    Painel.Pedidos De Login
+    ${r}=    Evaluate    [x for x in $log if x['op'] == 'revoke' and x['token'].startswith('REFRESH-')]
+    Should Not Be Empty    ${r}
+
+Vejo o botão Entrar com o Home Assistant
+    Wait For Elements State    css=button[data-a="halogin"]    visible    timeout=10s
+
+A tela Conexão diz "${texto}"
+    Wait For Elements State    css=\#lb >> text=${texto}    visible    timeout=10s

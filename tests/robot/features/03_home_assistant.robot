@@ -22,6 +22,17 @@ Cenário: Ligar uma luz no painel manda o comando certo
     Quando ligo a luz 1 pelo painel
     Então o Home Assistant recebeu turn_on para light.cozinha
 
+Cenário: Vínculos salvos no formato antigo continuam valendo
+    Dado que abri o painel com vínculos salvos no formato antigo
+    Então vejo a conexão com o Home Assistant em verde
+    Quando ligo a luz 1 pelo painel
+    Então o Home Assistant recebeu turn_on para light.cozinha
+    Quando fecho a camada
+    E abro a tela Conexão
+    Então o campo do vínculo lights:cozinha mostra light.cozinha
+    E o campo do vínculo gate:portao mostra cover.portao
+    E a página não tem erros de script
+
 Cenário: Mudança feita no Home Assistant aparece no painel
     Dado que abri o painel conectado ao Home Assistant
     Quando o Home Assistant desliga light.sala_de_estar
@@ -88,8 +99,8 @@ Cenário: Home Assistant fora do ar não gera erro de script
 Cenário: A tela Conexão guarda vínculos e exporta o YAML da cena
     Dado que abri o painel conectado ao Home Assistant
     Quando abro a tela Conexão
-    E vinculo lights:2 à entidade light.corredor
-    Então o vínculo lights:2 guardado é light.corredor
+    E vinculo lights:area_gourmet à entidade light.corredor
+    Então o vínculo lights:area_gourmet guardado é light.corredor
     Quando exporto para o Home Assistant
     Então o YAML dos scripts tem "painel_boa_noite:"
     E o YAML dos scripts tem "light.sala_de_estar"
@@ -99,5 +110,5 @@ Cenário: Sugerir automaticamente vincula as entidades pelo nome
     Dado que abri o painel conectado sem nenhum vínculo
     Quando abro a tela Conexão
     E peço a sugestão automática de vínculos
-    Então o vínculo lights:0 foi sugerido como light.sala_de_estar
-    E o vínculo lights:1 foi sugerido como light.cozinha
+    Então o vínculo lights:sala_de_estar foi sugerido como light.sala_de_estar
+    E o vínculo lights:cozinha foi sugerido como light.cozinha

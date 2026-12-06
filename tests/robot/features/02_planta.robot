@@ -13,9 +13,9 @@ Force Tags        planta    demo
 Cenário: A planta 3D desenha a casa e alterna uma luz
     Dado que abri a planta 3D
     Então vejo o desenho 3D com pelo menos 40 ícones
-    E o ícone lights:2 está apagado
-    Quando toco no ícone lights:2
-    Então o ícone lights:2 está aceso
+    E o ícone lights:area_gourmet está apagado
+    Quando toco no ícone lights:area_gourmet
+    Então o ícone lights:area_gourmet está aceso
     Quando toco no cômodo 7
     Então vejo "Sala de estar" na camada
     E a página não tem erros de script
@@ -51,7 +51,7 @@ Cenário: Os botões de vista, de paredes e de planta original funcionam
 Cenário: Arrastar um ícone no modo de edição move e guarda a posição
     Dado que abri a planta 3D
     Quando entro no modo Editar mapa
-    Então o ícone lights:0 nasceu longe do canto da tela
-    Quando arrasto o ícone lights:0 90 pixels para a direita
-    Então o ícone lights:0 se moveu para a direita
-    E a posição do ícone lights:0 ficou guardada
+    Então o ícone lights:sala_de_estar nasceu longe do canto da tela
+    Quando arrasto o ícone lights:sala_de_estar 90 pixels para a direita
+    Então o ícone lights:sala_de_estar se moveu para a direita
+    E a posição do ícone lights:sala_de_estar ficou guardada

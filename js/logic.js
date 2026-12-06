@@ -163,18 +163,85 @@
   const slug = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   const WEEK = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
+
+
+  /* Login pelo próprio Home Assistant (OAuth2 + IndieAuth): https://developers.home-assistant.io/docs/auth_api/
+     O client_id é o endereço do painel; o redirect precisa estar no mesmo host e porta. */
+  const auth = {
+    clientId: pageUrl => new URL(pageUrl).origin + '/',
+    redirectUri: pageUrl => { const u = new URL(pageUrl); return u.origin + u.pathname; },
+    authorizeUrl(haUrl, pageUrl, state) {
+      const q = new URLSearchParams({ response_type: 'code', client_id: auth.clientId(pageUrl), redirect_uri: auth.redirectUri(pageUrl), state });
+      return haUrl.replace(/\/+$/, '') + '/auth/authorize?' + q.toString();
+    },
+    /** corpo application/x-www-form-urlencoded para /auth/token e /auth/revoke */
+    form: o => new URLSearchParams(o).toString(),
+    /** ?code=...&state=... na volta do login; null se não for uma volta de login */
+    readCallback(search) {
+      const q = new URLSearchParams(search || '');
+      return q.get('code') ? { code: q.get('code'), state: q.get('state') || '' } : null;
+    },
+    /** resposta do /auth/token -> sessão guardada. A renovação não traz refresh_token: mantém o anterior. */
+    session(resp, now, prev) {
+      return { access: resp.access_token, refresh: resp.refresh_token || (prev && prev.refresh) || '', expires: now + Math.max(0, (+resp.expires_in || 0) - 60) * 1000 };
+    },
+    expired: (sess, now) => !sess || !sess.access || now >= sess.expires,
+    /** painel servido pelo próprio Home Assistant (/local/...): o endereço é o mesmo da página */
+    defaultHaUrl: loc => (loc && /^\/local\//.test(loc.pathname) ? loc.origin : '')
+  };
+
+  /* Referência estável de um dispositivo: "grupo:id". O id não muda quando a lista é reordenada ou ganha itens. */
+  const refOf = (g, it) => g.id + ':' + it.id;
+  function findItem(groups, ref) {
+    const [gid, key] = String(ref).split(':');
+    const g = groups.find(q => q.id === gid);
+    const it = g && g.items.find(x => x.id === key);
+    return it ? { g, it } : null;
+  }
+  /** Problemas nos ids: faltando, repetido no grupo, só dígitos (confunde com o formato antigo) ou com ":". */
+  function checkIds(groups) {
+    const out = [];
+    groups.forEach(g => {
+      const seen = new Set();
+      g.items.forEach((it, i) => {
+        const id = it.id;
+        if (!id) out.push(g.id + ' item ' + i + ': sem id');
+        else if (/^\d+$/.test(id) || id.includes(':')) out.push(g.id + ':' + id + ': id inválido');
+        else if (seen.has(id)) out.push(g.id + ':' + id + ': id repetido');
+        seen.add(id);
+      });
+    });
+    return out;
+  }
+  /** Formato antigo "grupo:posição" -> "grupo:id". Refs de grupo inteiro (g:...), câmeras e desconhecidas ficam como estão. */
+  function upgradeRef(groups, ref) {
+    const m = /^([^:]+):(\d+)$/.exec(String(ref));
+    if (!m) return ref;
+    const g = groups.find(q => q.id === m[1]);
+    const it = g && g.items[+m[2]];
+    return it && it.id ? refOf(g, it) : ref;
+  }
+  /** Converte vínculos, posições na planta e ações de cena salvos no formato antigo. Não altera o que recebe. */
+  function migrateRefs(groups, data) {
+    const keys = o => Object.keys(o || {}).reduce((acc, k) => { acc[upgradeRef(groups, k)] = o[k]; return acc; }, {});
+    const out = Object.assign({}, data);
+    if (data.map) out.map = keys(data.map);
+    if (data.pos3) out.pos3 = keys(data.pos3);
+    if (data.scenes) out.scenes = data.scenes.map(sc => Object.assign({}, sc, { acts: (sc.acts || []).map(a => Object.assign({}, a, { ref: upgradeRef(groups, a.ref) })) }));
+    return out;
+  }
+
   /** Ação de cena -> lista de chamadas de serviço, usando o mapa ref -> entity_id. */
   function actionCalls(groups, map, act) {
     const [id, x] = act.ref.split(':');
     const gid = id === 'g' ? x : id;
     const g = groups.find(q => q.id === gid);
     if (!g) return { calls: [], missing: [act.ref] };
-    const idx = id === 'g' ? g.items.map((_, i) => i) : [+x];
+    const items = id === 'g' ? g.items : g.items.filter(it => it.id === x);
     const calls = [], missing = [];
-    idx.forEach(i => {
-      const it = g.items[i], ent = map[g.id + ':' + i];
-      if (!it) return;
-      if (!ent) { missing.push(g.id + ':' + i); return; }
+    items.forEach(it => {
+      const ent = map[refOf(g, it)];
+      if (!ent) { missing.push(refOf(g, it)); return; }
       const field = act.act === 'on' || act.act === 'off' ? 'on'
         : act.act === 'open' || act.act === 'close' ? (it.k === 'gate' ? 'state' : 'pos')
         : act.act === 'feed' ? 'fed' : 'state';
@@ -209,14 +276,14 @@
         trigger = [{ platform: 'time', at: r.t + ':00' }];
         if (r.d && r.d.length < 7) condition = [{ condition: 'time', weekday: r.d.map(i => WEEK[i]) }];
       } else if (r.trig === 'sunset' || r.trig === 'sunrise') trigger = [{ platform: 'sun', event: r.trig }];
-      else if (r.trig === 'call' && map['call:0']) trigger = [{ platform: 'state', entity_id: map['call:0'], to: 'on' }];
+      else if (r.trig === 'call' && map['call:interfone']) trigger = [{ platform: 'state', entity_id: map['call:interfone'], to: 'on' }];
       else { warnings.push('Regra "' + sc.name + '" (' + r.trig + ') precisa de um sensor que ainda não existe; não exportada.'); return; }
       const a = { alias: 'Painel: ' + sc.name + ' (' + r.trig + ')', id: 'painel_regra_' + slug(r.id), mode: 'single', trigger, action };
       if (condition.length) a.condition = condition;
       automations.push(a);
     });
-    groups.forEach(g => g.items.forEach((it, i) => {
-      const ent = map[g.id + ':' + i];
+    groups.forEach(g => g.items.forEach(it => {
+      const ent = map[refOf(g, it)];
       (it.sch || []).filter(s => s.on).forEach((s, j) => {
         if (!ent) { warnings.push('Horário de "' + it.n + '" ignorado: dispositivo sem vínculo.'); return; }
         const act = [];
@@ -228,7 +295,7 @@
           serviceFor(it.k, ent, { field: 'pos', value: s.a === 'Abrir' ? 100 : 0, item: it }).forEach(c => act.push(svcStep(c)));
         } else if (it.k === 'feeder') serviceFor(it.k, ent, { field: 'fed', value: 1, item: it }).forEach(c => act.push(svcStep(c)));
         else if (it.k === 'vac') serviceFor(it.k, ent, { field: 'state', value: 'Limpando', item: it }).forEach(c => act.push(svcStep(c)));
-        const a = { alias: 'Horário: ' + it.n + ' ' + s.t, id: 'painel_horario_' + slug(g.id + '_' + i + '_' + j), mode: 'single', trigger: [{ platform: 'time', at: s.t + ':00' }], action: act };
+        const a = { alias: 'Horário: ' + it.n + ' ' + s.t, id: 'painel_horario_' + slug(g.id + '_' + it.id + '_' + j), mode: 'single', trigger: [{ platform: 'time', at: s.t + ':00' }], action: act };
         if (s.d && s.d.length < 7) a.condition = [{ condition: 'time', weekday: s.d.map(x => WEEK[x]) }];
         automations.push(a);
       });
@@ -236,5 +303,5 @@
     return { scriptsYaml: toYaml(scripts), automationsYaml: toYaml(automations), warnings };
   }
 
-  return { opRect, opHoriz, subRect, snapToWall, DOMAINS, FIELDS, domainOf, serviceFor, applyState, camUrl, toYaml, slug, exportHA, actionCalls };
+  return { opRect, opHoriz, subRect, snapToWall, DOMAINS, FIELDS, domainOf, serviceFor, applyState, camUrl, toYaml, slug, exportHA, actionCalls, refOf, findItem, checkIds, upgradeRef, migrateRefs, auth };
 });

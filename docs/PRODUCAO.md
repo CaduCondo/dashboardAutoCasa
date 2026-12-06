@@ -18,7 +18,7 @@ O workflow `release.yml` roda lint e testes de lógica, monta `painel-v1.1.0.zip
 
 ## 2. Publicar no Home Assistant
 
-O `config.local.js` (endereço e token) **nunca é sobrescrito**.
+O `config.local.js` (endereço e vínculos, nunca token) **nunca é sobrescrito**.
 
 **Opção A: pelo zip (mais simples).** Baixe o zip da Release, abra o zip e copie a pasta `painel` para `config/www/` do Home Assistant (add-on *Samba share* ou *File editor*), mantendo o `config.local.js` que já estava lá.
 
@@ -41,7 +41,7 @@ Somente leitura: abre o painel real, confere blocos, câmeras, planta 3D e erros
 BASE_URL=http://IP-DO-HOME-ASSISTANT:8123/local/painel npm run test:fumaca
 ```
 
-Com o painel já configurado (token salvo), exija também a conexão verde:
+Com o painel já configurado (login feito no tablet), exija também a conexão verde:
 
 ```bash
 EXIGIR_CONEXAO=1 BASE_URL=http://IP-DO-HOME-ASSISTANT:8123/local/painel npm run test:fumaca

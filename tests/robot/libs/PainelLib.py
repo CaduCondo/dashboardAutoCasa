@@ -57,7 +57,7 @@ class PainelLib:
         self._mock = None
 
     def _ctl(self, caminho, corpo=None):
-        req = urllib.request.Request(self._mock['control'] + caminho, data=None if corpo is None else json.dumps(corpo).encode(), method='GET' if corpo is None and caminho == '/calls' else 'POST')
+        req = urllib.request.Request(self._mock['control'] + caminho, data=None if corpo is None else json.dumps(corpo).encode(), method='GET' if corpo is None and caminho in ('/calls', '/auth-log') else 'POST')
         return json.loads(urllib.request.urlopen(req, timeout=5).read() or b'{}')
 
     def chamadas_recebidas(self):
@@ -100,3 +100,15 @@ class PainelLib:
                 return achadas
             time.sleep(0.1)
         raise AssertionError(f'Esperava {servico} em {esperado}. Recebidas: {self.chamadas_recebidas()}')
+
+    def pedidos_de_login(self):
+        """Pedidos de autorização, token e saída que o Home Assistant falso recebeu."""
+        return self._ctl('/auth-log')
+
+    def vencer_acessos(self):
+        """Simula o fim dos 30 minutos do acesso: só o refresh token continua valendo."""
+        self._ctl('/expire', {})
+
+    def encerrar_sessoes(self):
+        """Simula o usuário encerrando a sessão do painel no perfil do Home Assistant."""
+        self._ctl('/revoke-all', {})

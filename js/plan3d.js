@@ -7,12 +7,12 @@ try{const c=JSON.parse(localStorage.getItem('casa.cfg')||'null');if(c&&c.ops&&c.
 const FLOORS=[
  ['Banho social',[80,822,170,940],'#8fa6ad',null,'5,00'],['Depósito',[80,948,166,1082],'#a9a79f',null,'6,00'],['Área para varal',[70,1092,170,1212],'#aaa99f',null,'5,59'],
  ['Lavanderia',[80,1216,166,1340],'#8fa6ad',null,'4,99'],['Despensa',[80,1346,166,1462],'#a9a79f',null,'4,99'],
- ['Área gourmet',[182,822,424,1212],'#9a7650','lights:2','44,49'],['Cozinha',[182,1224,424,1462],'#b9b2a4','lights:1','26,08'],
- ['Sala de estar',[228,1468,424,1716],'#8a6446','lights:0','23,01'],['Lavabo',[150,1470,214,1594],'#8fa6ad',null,'1,88'],
- ['Escritório',[80,1598,212,1714],'#7d5f48','lights:4','7,35'],['Corredor',[436,1090,474,1440],'#7c5d44','lights:3',''],
- ['Suíte 3',[436,822,625,986],'#7d5f48','lights:7','17,02'],['Banho',[487,998,625,1062],'#8fa6ad',null,'4,39'],['Suíte 2',[488,1070,625,1264],'#7d5f48','lights:6','12,45'],
- ['Banho',[487,1278,625,1342],'#8fa6ad',null,'4,39'],['Banho',[487,1352,625,1422],'#8fa6ad',null,'4,39'],['Suíte 1',[436,1430,625,1596],'#7d5f48','lights:5','15,45'],
- ['Garagem',[440,1600,702,1925],'#7d838a','outside:1','30,17']
+ ['Área gourmet',[182,822,424,1212],'#9a7650','lights:area_gourmet','44,49'],['Cozinha',[182,1224,424,1462],'#b9b2a4','lights:cozinha','26,08'],
+ ['Sala de estar',[228,1468,424,1716],'#8a6446','lights:sala_de_estar','23,01'],['Lavabo',[150,1470,214,1594],'#8fa6ad',null,'1,88'],
+ ['Escritório',[80,1598,212,1714],'#7d5f48','lights:escritorio','7,35'],['Corredor',[436,1090,474,1440],'#7c5d44','lights:corredor',''],
+ ['Suíte 3',[436,822,625,986],'#7d5f48','lights:suite_3','17,02'],['Banho',[487,998,625,1062],'#8fa6ad',null,'4,39'],['Suíte 2',[488,1070,625,1264],'#7d5f48','lights:suite_2','12,45'],
+ ['Banho',[487,1278,625,1342],'#8fa6ad',null,'4,39'],['Banho',[487,1352,625,1422],'#8fa6ad',null,'4,39'],['Suíte 1',[436,1430,625,1596],'#7d5f48','lights:suite_1','15,45'],
+ ['Garagem',[440,1600,702,1925],'#7d838a','outside:garagem','30,17']
 ];
 const FURN=[
  [522,858,600,905,.5,'#ece8df'],[548,1185,620,1260,.5,'#ece8df'],[516,1510,596,1588,.5,'#ece8df'],
@@ -23,15 +23,15 @@ const FURN=[
  [88,1630,176,1660,.75,'#6b4a31']
 ];
 const MK=[
- {r:'lights:0',x:330,y:1590,c:'luz'},{r:'lights:1',x:300,y:1330,c:'luz'},{r:'lights:2',x:300,y:1000,c:'luz'},{r:'lights:3',x:455,y:1250,c:'luz'},
- {r:'lights:4',x:140,y:1660,c:'luz'},{r:'lights:5',x:555,y:1500,c:'luz'},{r:'lights:6',x:590,y:1160,c:'luz'},{r:'lights:7',x:555,y:880,c:'luz'},
- {r:'blinds:0',x:625,y:1470,c:'pers'},{r:'blinds:1',x:625,y:1150,c:'pers'},{r:'blinds:2',x:625,y:930,c:'pers'},
- {r:'ac:0',x:390,y:1530,c:'clima'},{r:'ac:1',x:520,y:1450,c:'clima'},{r:'ac:2',x:520,y:1100,c:'clima'},{r:'ac:3',x:520,y:850,c:'clima'},{r:'ac:4',x:185,y:1630,c:'clima'},
- {r:'tv:0',x:240,y:1500,c:'clima'},{r:'tv:1',x:590,y:1560,c:'clima'},
- {r:'pool:0',x:323,y:634,c:'ext'},{r:'pool:1',x:190,y:600,c:'ext'},{r:'pool:2',x:330,y:530,c:'ext'},{r:'pool:3',x:455,y:640,c:'ext'},
- {r:'outside:0',x:330,y:1735,c:'ext'},{r:'outside:1',x:560,y:1650,c:'ext'},{r:'outside:2',x:200,y:1850,c:'ext'},{r:'outside:3',x:500,y:300,c:'ext'},{r:'outside:4',x:130,y:650,c:'ext'},
- {r:'irrig:0',x:350,y:1840,c:'ext'},{r:'irrig:1',x:330,y:340,c:'ext'},{r:'irrig:2',x:130,y:430,c:'ext'},
- {r:'gate:0',x:520,y:1915,c:'out'},{r:'call:0',x:450,y:1900,c:'out'},{r:'pet:0',x:120,y:1400,c:'out'},{r:'pet:1',x:360,y:1380,c:'out'},
+ {r:'lights:sala_de_estar',x:330,y:1590,c:'luz'},{r:'lights:cozinha',x:300,y:1330,c:'luz'},{r:'lights:area_gourmet',x:300,y:1000,c:'luz'},{r:'lights:corredor',x:455,y:1250,c:'luz'},
+ {r:'lights:escritorio',x:140,y:1660,c:'luz'},{r:'lights:suite_1',x:555,y:1500,c:'luz'},{r:'lights:suite_2',x:590,y:1160,c:'luz'},{r:'lights:suite_3',x:555,y:880,c:'luz'},
+ {r:'blinds:suite_1',x:625,y:1470,c:'pers'},{r:'blinds:suite_2',x:625,y:1150,c:'pers'},{r:'blinds:suite_3',x:625,y:930,c:'pers'},
+ {r:'ac:sala_de_estar',x:390,y:1530,c:'clima'},{r:'ac:suite_1',x:520,y:1450,c:'clima'},{r:'ac:suite_2',x:520,y:1100,c:'clima'},{r:'ac:suite_3',x:520,y:850,c:'clima'},{r:'ac:escritorio',x:185,y:1630,c:'clima'},
+ {r:'tv:sala',x:240,y:1500,c:'clima'},{r:'tv:suite_1',x:590,y:1560,c:'clima'},
+ {r:'pool:luzes',x:323,y:634,c:'ext'},{r:'pool:filtro',x:190,y:600,c:'ext'},{r:'pool:cascata',x:330,y:530,c:'ext'},{r:'pool:aquecimento',x:455,y:640,c:'ext'},
+ {r:'outside:fachada',x:330,y:1735,c:'ext'},{r:'outside:garagem',x:560,y:1650,c:'ext'},{r:'outside:jardim_frente',x:200,y:1850,c:'ext'},{r:'outside:jardim_fundos',x:500,y:300,c:'ext'},{r:'outside:deck',x:130,y:650,c:'ext'},
+ {r:'irrig:jardim_frente',x:350,y:1840,c:'ext'},{r:'irrig:jardim_fundos',x:330,y:340,c:'ext'},{r:'irrig:horta',x:130,y:430,c:'ext'},
+ {r:'gate:portao',x:520,y:1915,c:'out'},{r:'call:interfone',x:450,y:1900,c:'out'},{r:'pet:alimentador',x:120,y:1400,c:'out'},{r:'pet:aspirador',x:360,y:1380,c:'out'},
  {r:'cam:0',x:300,y:1905,c:'cam'},{r:'cam:1',x:600,y:1640,c:'cam'},{r:'cam:2',x:400,y:1735,c:'cam'},{r:'cam:3',x:450,y:300,c:'cam'},
  {r:'cam:4',x:450,y:700,c:'cam'},{r:'cam:5',x:170,y:460,c:'cam'},{r:'cam:6',x:400,y:1480,c:'cam'},{r:'cam:7',x:200,y:1250,c:'cam'}
 ];
@@ -150,7 +150,7 @@ function mkInfo(m){
   const [id,ix]=m.r.split(':'),i=+ix;
   if(id==='cam')return {name:CAMS[i].n,on:false,ico:'cam'};
   if(id==='call')return {name:'Interfone',on:!!call,ico:'bell'};
-  const g=GROUPS.find(q=>q.id===id),it=g.items[i];
+  const {g,it}=Logic.findItem(GROUPS,m.r);
   const on=it.k==='cover'?it.pos>0:it.k==='gate'?it.state==='Aberto':it.k==='vac'?it.state==='Limpando':!!it.on;
   return {name:lab(g,it),on,ico:g.icon};
 }
@@ -158,7 +158,7 @@ function mkClick(ref){
   const [id,ix]=ref.split(':'),i=+ix;
   if(id==='cam')return openLayer({cam:i});
   if(id==='call')return openLayer({v:'call'});
-  const it=GROUPS.find(q=>q.id===id).items[i];
+  const {it}=Logic.findItem(GROUPS,ref);
   if(it.k==='cover')it.pos=it.pos>0?0:100;
   else if(it.k==='gate')it.state=it.state==='Aberto'?'Fechado':'Aberto';
   else if(it.k==='feeder'||it.k==='vac')return openLayer({g:id});
@@ -172,10 +172,10 @@ function roomHTML(i){
   const inRoom=m=>{const p=mkPx(m);return p[0]>=r[0]&&p[0]<=r[2]&&p[1]>=r[1]&&p[1]<=r[3]};
   const list=MK.filter(inRoom);
   const rows=list.map(m=>{
-    const [id,ix]=m.r.split(':'),n=+ix;
+    const [id,ix]=m.r.split(':');let n=+ix;
     if(id==='cam')return `<div class='item'><div class='row'><div class='info'><b>${esc(CAMS[n].n)}</b><span>Câmera ${CAMS[n].b}</span></div><button class='btn small' data-c='${n}'>Ver câmera</button></div></div>`;
     if(id==='call')return `<div class='item'><div class='row'><div class='info'><b>Interfone</b><span>Atender e abrir o portão</span></div><button class='btn small' data-view='call'>Abrir</button></div></div>`;
-    const g=GROUPS.find(q=>q.id===id);return `<p class='note' style='padding:12px 0 0;text-transform:uppercase;letter-spacing:.06em;font-size:10px'>${esc(g.name)}</p>`+itemHTML(g,n);
+    const {g,it}=Logic.findItem(GROUPS,m.r);n=g.items.indexOf(it);return `<p class='note' style='padding:12px 0 0;text-transform:uppercase;letter-spacing:.06em;font-size:10px'>${esc(g.name)}</p>`+itemHTML(g,n);
   }).join('');
   return `<div class='item noprint'><div class='row'><div class='info'><b>Ver de perto</b><span>Leva a câmera 3D até este cômodo</span></div><button class='btn small' data-a='rfocus' data-i='${i}'>Aproximar a câmera</button></div></div>`+(rows||`<p class='note'>Nenhum dispositivo neste cômodo. Em Editar posições você arrasta os ícones para cá.</p>`);
 }

@@ -31,36 +31,39 @@ const CAMS=[
  {n:'Sala',b:'Tapo C200',h:30,used:49},{n:'Cozinha',b:'Tapo C200',h:20,used:52}];
 CAMS.forEach(c=>c.rec=true);
 
-const T=(n,sub,on=false,extra={})=>({k:'toggle',n,sub,on,...extra});
+/* Cada item tem um id fixo: é ele que liga o dispositivo ao Home Assistant, à planta, às cenas e aos horários.
+   Nunca reutilize nem troque um id; para mudar o nome mostrado, mude só o n. */
+const T=(id,n,sub,on=false,extra={})=>({id,k:'toggle',n,sub,on,...extra});
 const GROUPS=[
  {id:'call',name:'Interfone',icon:'bell',src:'Allo Plus',call:true,
-  items:[{k:'call'}]},
- {id:'gate',name:'Portão',icon:'gate',src:'Motor do portão',items:[{k:'gate',n:'Portão automático',state:'Fechado',auto:true,min:2}]},
+  items:[{id:'interfone',k:'call'}]},
+ {id:'gate',name:'Portão',icon:'gate',src:'Motor do portão',items:[{id:'portao',k:'gate',n:'Portão automático',state:'Fechado',auto:true,min:2}]},
  {id:'lights',name:'Luzes internas',icon:'bulb',src:'SmartLife · Sonoff',allOff:true,items:[
-  T('Sala de estar','SmartLife',true,{light:1}),T('Cozinha','SmartLife',true,{light:1}),T('Área gourmet','SmartLife',false,{light:1}),T('Corredor','Sonoff',false,{light:1}),
-  T('Escritório','Sonoff',false,{light:1}),T('Suíte 1','Sonoff',false,{light:1}),T('Suíte 2','Sonoff',false,{light:1}),T('Suíte 3','Sonoff',false,{light:1})]},
+  T('sala_de_estar','Sala de estar','SmartLife',true,{light:1}),T('cozinha','Cozinha','SmartLife',true,{light:1}),T('area_gourmet','Área gourmet','SmartLife',false,{light:1}),T('corredor','Corredor','Sonoff',false,{light:1}),
+  T('escritorio','Escritório','Sonoff',false,{light:1}),T('suite_1','Suíte 1','Sonoff',false,{light:1}),T('suite_2','Suíte 2','Sonoff',false,{light:1}),T('suite_3','Suíte 3','Sonoff',false,{light:1})]},
  {id:'blinds',name:'Persianas',icon:'blinds',src:'Sonoff',items:[
-  {k:'cover',n:'Suíte 1 · porta balcão',pos:100},{k:'cover',n:'Suíte 2 · porta balcão',pos:100},{k:'cover',n:'Suíte 3 · porta balcão',pos:0}]},
+  {id:'suite_1',k:'cover',n:'Suíte 1 · porta balcão',pos:100},{id:'suite_2',k:'cover',n:'Suíte 2 · porta balcão',pos:100},{id:'suite_3',k:'cover',n:'Suíte 3 · porta balcão',pos:0}]},
  {id:'pool',name:'Piscina',icon:'pool',src:'SmartLife · Sonoff',allOff:true,items:[
-  T('Luzes da piscina','Sonoff',false,{light:1}),T('Motor do filtro','Sonoff',true),T('Motor da cascata','Sonoff',false),{k:'heater',n:'Aquecimento da piscina',on:false,t:28,cur:25}]},
+  T('luzes','Luzes da piscina','Sonoff',false,{light:1}),T('filtro','Motor do filtro','Sonoff',true),T('cascata','Motor da cascata','Sonoff',false),{id:'aquecimento',k:'heater',n:'Aquecimento da piscina',on:false,t:28,cur:25}]},
  {id:'outside',name:'Luzes de fora',icon:'sun',src:'SmartLife',allOff:true,items:[
-  T('Fachada','',false,{light:1}),T('Garagem','',false,{light:1}),T('Jardim da frente','',false,{light:1}),T('Jardim dos fundos','',false,{light:1}),T('Deck da piscina','',false,{light:1})]},
+  T('fachada','Fachada','',false,{light:1}),T('garagem','Garagem','',false,{light:1}),T('jardim_frente','Jardim da frente','',false,{light:1}),T('jardim_fundos','Jardim dos fundos','',false,{light:1}),T('deck','Deck da piscina','',false,{light:1})]},
  {id:'irrig',name:'Irrigação',icon:'drop',src:'SmartLife',allOff:true,verb:'regando',items:[
-  T('Jardim da frente','Torneira da frente'),T('Jardim dos fundos','Torneira dos fundos'),T('Horta','Torneira da horta')]},
+  T('jardim_frente','Jardim da frente','Torneira da frente'),T('jardim_fundos','Jardim dos fundos','Torneira dos fundos'),T('horta','Horta','Torneira da horta')]},
  {id:'ac',name:'Ar-condicionado',icon:'snow',src:'Daikin · outra marca',allOff:true,items:[
-  {k:'ac',n:'Sala de estar',b:'Daikin',on:true,t:23},{k:'ac',n:'Suíte 1',b:'Daikin',on:false,t:24},{k:'ac',n:'Suíte 2',b:'Daikin',on:false,t:24},
-  {k:'ac',n:'Suíte 3',b:'Marca a definir',on:false,t:24},{k:'ac',n:'Escritório',b:'Marca a definir',on:false,t:24}]},
+  {id:'sala_de_estar',k:'ac',n:'Sala de estar',b:'Daikin',on:true,t:23},{id:'suite_1',k:'ac',n:'Suíte 1',b:'Daikin',on:false,t:24},{id:'suite_2',k:'ac',n:'Suíte 2',b:'Daikin',on:false,t:24},
+  {id:'suite_3',k:'ac',n:'Suíte 3',b:'Marca a definir',on:false,t:24},{id:'escritorio',k:'ac',n:'Escritório',b:'Marca a definir',on:false,t:24}]},
  {id:'tv',name:'TVs',icon:'tv',src:'LG ThinQ · TCL',allOff:true,items:[
-  {k:'tv',n:'TV da sala',b:'LG',on:true,vol:18},{k:'tv',n:'TV da suíte 1',b:'TCL',on:false,vol:12}]},
+  {id:'sala',k:'tv',n:'TV da sala',b:'LG',on:true,vol:18},{id:'suite_1',k:'tv',n:'TV da suíte 1',b:'TCL',on:false,vol:12}]},
  {id:'pet',name:'Ração e robô',icon:'robot',src:'Tuya',items:[
-  {k:'feeder',n:'Alimentador de pet',last:'07:30'},{k:'vac',n:'Aspirador robô',state:'Na base',bat:84}]},
+  {id:'alimentador',k:'feeder',n:'Alimentador de pet',last:'07:30'},{id:'aspirador',k:'vac',n:'Aspirador robô',state:'Na base',bat:84}]},
  {id:'doors',name:'Portas',icon:'door',src:'Sensores',planned:true,items:[
-  {k:'plan',n:'Porta da frente',sub:'Aberta ou fechada'},{k:'plan',n:'Porta dos fundos',sub:'Aberta ou fechada'},{k:'plan',n:'Portas balcão dos quartos',sub:'Aberta ou fechada'}]},
+  {id:'porta_frente',k:'plan',n:'Porta da frente',sub:'Aberta ou fechada'},{id:'porta_fundos',k:'plan',n:'Porta dos fundos',sub:'Aberta ou fechada'},{id:'portas_balcao',k:'plan',n:'Portas balcão dos quartos',sub:'Aberta ou fechada'}]},
  {id:'boiler',name:'Boiler',icon:'therm',src:'Sensores',planned:true,items:[
-  {k:'plan',n:'Temperatura da água',sub:'Sensor ainda não instalado'},{k:'plan',n:'Nível de água',sub:'Sensor ainda não instalado'}]},
+  {id:'temperatura',k:'plan',n:'Temperatura da água',sub:'Sensor ainda não instalado'},{id:'nivel',k:'plan',n:'Nível de água',sub:'Sensor ainda não instalado'}]},
  {id:'roof',name:'Telhado e chuva',icon:'rain',src:'Motor + sensor',planned:true,items:[
-  {k:'plan',n:'Telhado retrátil',sub:'Abre e fecha como persiana'},{k:'plan',n:'Sensor de chuva',sub:'Quando chover, fecha o telhado sozinho'}]}
+  {id:'telhado',k:'plan',n:'Telhado retrátil',sub:'Abre e fecha como persiana'},{id:'sensor_chuva',k:'plan',n:'Sensor de chuva',sub:'Quando chover, fecha o telhado sozinho'}]}
 ];
+{const e=Logic.checkIds(GROUPS);if(e.length)console.error('Ids de dispositivo com problema: '+e.join('; '))}
 let call='ring',mic=true,spk=true,t0=0,open=null;
 const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],ALL=[0,1,2,3,4,5,6];
 const SK={toggle:'dur',heater:'dur',ac:'dur',cover:'cover',feeder:'once',vac:'once'};
@@ -73,7 +76,7 @@ gi('blinds').forEach(it=>it.sch=[{d:[1,2,3,4,5],t:'07:00',a:'Abrir',on:true},{d:
 gi('pet')[0].sch=[{d:ALL,t:'07:30',on:true},{d:ALL,t:'18:30',on:true}];
 gi('pet')[1].sch=[{d:[2,4],t:'10:00',on:true}];
 
-function save(){try{const s={};GROUPS.forEach(g=>g.items.forEach((it,i)=>{if(it.sch)s[g.id+i]=it.sch}));localStorage.setItem('casa.cfg',JSON.stringify({sch:s,scenes:SCENES,rules:RULES,voice:VOICE,cams:CAMS.map(c=>c.n),pos3:POS3,ops:OPS,planVer:PLAN_VER}))}catch(e){}}
+function save(){try{const s={};GROUPS.forEach(g=>g.items.forEach(it=>{if(it.sch)s[Logic.refOf(g,it)]=it.sch}));localStorage.setItem('casa.cfg',JSON.stringify({sch:s,scenes:SCENES,rules:RULES,voice:VOICE,cams:CAMS.map(c=>c.n),pos3:POS3,ops:OPS,planVer:PLAN_VER}))}catch(e){}}
 function schTxt(it){const s=(it.sch||[]).filter(x=>x.on);if(!s.length)return '';return s.map(x=>{const dias=x.d.length===7?'Todos os dias':x.d.length?x.d.map(i=>DIAS[i]).join(', '):'Sem dias';const w=it.sk==='cover'?x.a+' às '+x.t:it.sk==='dur'?x.t+' · '+x.m+' min':'às '+x.t;return dias+' · '+w}).join(' | ')}
 
 /* ---------- cenas, regras e interfone ---------- */
@@ -85,7 +88,7 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 function acts(it){switch(it.k){case 'toggle':case 'ac':case 'heater':case 'tv':return ['on','off'];case 'cover':case 'gate':return ['open','close'];case 'feeder':return ['feed'];case 'vac':return ['clean','dock'];default:return []}}
 const lab=(g,it)=>(PRE[g.id]?PRE[g.id]+' ':'')+it.n;
-function resolve(ref){const [id,x]=ref.split(':');const g=GROUPS.find(q=>q.id===(id==='g'?x:id));if(!g)return null;if(id==='g')return {items:g.items,label:ALLN[g.id]||g.name};const it=g.items[+x];return it?{items:[it],label:lab(g,it)}:null}
+function resolve(ref){const [id,x]=ref.split(':');if(id==='g'){const g=GROUPS.find(q=>q.id===x);return g?{items:g.items,label:ALLN[g.id]||g.name}:null}const f=Logic.findItem(GROUPS,ref);return f?{items:[f.it],label:lab(f.g,f.it)}:null}
 function apply(act,it){
   if(act==='on')it.on=true;else if(act==='off')it.on=false;
   else if(act==='open'){if(it.k==='cover')it.pos=100;if(it.k==='gate')it.state='Aberto'}
@@ -101,9 +104,9 @@ const NEED={rain:'sensor de chuva',door:'sensor de porta'};
 const diasTxt=d=>d.length===7?'Todos os dias':d.length?d.map(i=>DIAS[i]).join(', '):'Sem dias';
 function trigTxt(r){if(r.trig==='time')return `${diasTxt(r.d)} às ${r.t}`;return TRIGS.find(x=>x[0]===r.trig)[1]}
 let SCENES=[
- {id:'s1',name:'Boa noite',icon:'bulb',acts:[{ref:'g:lights',act:'off'},{ref:'g:tv',act:'off'},{ref:'g:blinds',act:'close'},{ref:'gate:0',act:'close'},{ref:'g:outside',act:'on'}]},
+ {id:'s1',name:'Boa noite',icon:'bulb',acts:[{ref:'g:lights',act:'off'},{ref:'g:tv',act:'off'},{ref:'g:blinds',act:'close'},{ref:'gate:portao',act:'close'},{ref:'g:outside',act:'on'}]},
  {id:'s2',name:'Bom dia',icon:'sun',acts:[{ref:'g:blinds',act:'open'},{ref:'g:outside',act:'off'}]},
- {id:'s3',name:'Sair de casa',icon:'door',acts:[{ref:'g:lights',act:'off'},{ref:'g:tv',act:'off'},{ref:'g:ac',act:'off'},{ref:'g:blinds',act:'close'},{ref:'gate:0',act:'close'}]},
+ {id:'s3',name:'Sair de casa',icon:'door',acts:[{ref:'g:lights',act:'off'},{ref:'g:tv',act:'off'},{ref:'g:ac',act:'off'},{ref:'g:blinds',act:'close'},{ref:'gate:portao',act:'close'}]},
  {id:'s4',name:'Chuva',icon:'rain',acts:[{ref:'g:blinds',act:'close'},{ref:'g:irrig',act:'off'}]},
  {id:'s5',name:'Anoitecer',icon:'sun',acts:[{ref:'g:outside',act:'on'}]}
 ];
@@ -113,7 +116,8 @@ let RULES=[
  {id:'r3',on:true,trig:'rain',scene:'s4'},
  {id:'r4',on:false,trig:'sunrise',scene:'s2'}
 ];
-try{const c=JSON.parse(localStorage.getItem('casa.cfg')||'null');if(c){GROUPS.forEach(g=>g.items.forEach((it,i)=>{if(c.sch&&c.sch[g.id+i])it.sch=c.sch[g.id+i]}));if(c.scenes)SCENES=c.scenes;if(c.rules)RULES=c.rules;if(c.voice)VOICE=c.voice;if(c.cams)c.cams.forEach((n,i)=>{if(CAMS[i]&&n)CAMS[i].n=n});if(c.pos3)POS3=c.pos3}}catch(e){}
+/* Configuração salva. Versões antigas guardavam os dispositivos pela posição na lista (lights0, "lights:0"); aqui viram o id fixo. */
+try{let c=JSON.parse(localStorage.getItem('casa.cfg')||'null');if(c){c=Logic.migrateRefs(GROUPS,c);GROUPS.forEach(g=>g.items.forEach((it,i)=>{const s=c.sch&&(c.sch[Logic.refOf(g,it)]||c.sch[g.id+i]);if(s)it.sch=s}));if(c.scenes)SCENES=c.scenes;if(c.rules)RULES=c.rules;if(c.voice)VOICE=c.voice;if(c.cams)c.cams.forEach((n,i)=>{if(CAMS[i]&&n)CAMS[i].n=n});if(c.pos3)POS3=c.pos3}}catch(e){}
 function renderScenes(){$('#scenes').innerHTML=SCENES.map(sc=>`<button class='scn ${RAN===sc.id?'ran':''}' data-a='srun' data-id='${sc.id}'>${ic(sc.icon||'play')}${esc(sc.name)}</button>`).join('')+`<button class='scn ghost' data-view='scenes'>Editar cenas</button><button class='scn ghost' data-view='print'>${ic('list')}Lista para imprimir</button>`}
 function updateBanner(){$('#banner').hidden=!(call==='ring'&&!(open&&open.v==='call'))}
 function extraTiles(){
@@ -230,7 +234,7 @@ function renderLayer(){
 }
 const opt=(v,t,s)=>`<option value='${v}' ${s?'selected':''}>${t}</option>`;
 const back=(a,t)=>`<div class='item noprint'><div class='row'><button class='btn small' data-a='${a}'>← ${t}</button></div></div>`;
-function targetOpts(sel){return GROUPS.map(g=>{const o=(ALLN[g.id]?opt('g:'+g.id,cap(ALLN[g.id]),sel==='g:'+g.id):'')+g.items.map((it,i)=>acts(it).length?opt(g.id+':'+i,esc(lab(g,it)),sel===g.id+':'+i):'').join('');return o?`<optgroup label='${esc(g.name)}'>${o}</optgroup>`:''}).join('')}
+function targetOpts(sel){return GROUPS.map(g=>{const o=(ALLN[g.id]?opt('g:'+g.id,cap(ALLN[g.id]),sel==='g:'+g.id):'')+g.items.map((it,i)=>acts(it).length?opt(Logic.refOf(g,it),esc(lab(g,it)),sel===Logic.refOf(g,it)):'').join('');return o?`<optgroup label='${esc(g.name)}'>${o}</optgroup>`:''}).join('')}
 
 function callHTML(){
   const gt=gi('gate')[0];

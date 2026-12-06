@@ -26,7 +26,7 @@ Para abrir no tablet na mesma rede: `HOST=0.0.0.0 npm start` e acesse `http://IP
 
 Nunca usou o Home Assistant? Comece por [docs/COMECAR_AQUI.md](docs/COMECAR_AQUI.md). Depois leia [docs/INSTALACAO.md](docs/INSTALACAO.md) (passo a passo do Home Assistant e do painel) e [docs/INTEGRACOES.md](docs/INTEGRACOES.md) (o que usar para cada app: Guardian, Allo Plus, SmartLife, Sonoff, LG, TCL, Daikin, Tapo).
 
-Resumo: instalar o Home Assistant, adicionar cada integração, criar um token, abrir o painel, tocar em **Conexão**, colocar o endereço e o token, vincular cada dispositivo a uma entidade (há botão de sugestão automática) e exportar cenas, regras e horários para o Home Assistant.
+Resumo: instalar o Home Assistant, adicionar cada integração, abrir o painel, tocar em **Conexão** e em **Entrar com o Home Assistant** (login do próprio Home Assistant, sem token), vincular cada dispositivo a uma entidade (há botão de sugestão automática) e exportar cenas, regras e horários para o Home Assistant.
 
 ## Estrutura
 
@@ -68,7 +68,7 @@ Os testes funcionais usam Robot Framework: veja [docs/TESTES.md](docs/TESTES.md)
 
 ## Segurança
 
-- O token do Home Assistant fica só no navegador do tablet (localStorage) ou em `config.local.js`, que o `.gitignore` já exclui. Nunca coloque o token no git.
+- O painel entra com o login do Home Assistant. No tablet fica só a sessão (localStorage), que pode ser encerrada em **Sair** ou no perfil do Home Assistant. Nenhum token vai para arquivo: `config/www` é público em `/local/`, e o painel ignora `token` no `config.local.js`.
 - Crie um usuário próprio no Home Assistant para o painel, com permissões só do que ele controla.
 - Não exponha o Home Assistant na internet sem HTTPS e autenticação. Para acesso de fora, use Nabu Casa, Tailscale ou VPN.
 - Tela com câmeras e portão: deixe o tablet em modo quiosque numa área da casa que você controla.

@@ -39,6 +39,8 @@ Depende do Home Assistant com o Tuya já conectado (feito na máquina virtual).
 
 | Issue | O quê | Estado |
 |---|---|---|
+| #40 | Id fixo para cada dispositivo (base para #1 e #19) | em teste |
+| #41 | Login do Home Assistant, sem token em arquivo público (antes de #11 e #12) | em teste |
 | #23 | Tuya: indisponíveis, duplicados e sem Área | pronto (tarefa do usuário) |
 | #1 | Assistente de canais (nomear e classificar cada botão) | pronto para fazer |
 | #12 | Gerar token e conectar o painel | pronto para fazer |
