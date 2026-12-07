@@ -52,10 +52,12 @@ Ciclo de trabalho, Kanban, commits e branches: [docs/PROCESSO.md](docs/PROCESSO.
 ## Testes
 
 ```bash
-npm run test:unit   # 25 testes de lógica, sem navegador
-npm run test:robot  # 27 cenários BDD no navegador, com um Home Assistant simulado
+npm run test:unit   # testes de lógica, sem navegador
+npm run test:robot  # 34 cenários BDD no navegador, com um Home Assistant simulado
 npm run lint
 ```
+
+O CI roda em duas fases (smoke + sanity em até 5 minutos, depois a completa só se a primeira passar), testa a produção sem tocar em dado real e manda um email por execução com o relatório: [docs/CI.md](docs/CI.md).
 
 Os testes funcionais usam Robot Framework: veja [docs/TESTES.md](docs/TESTES.md) para instalar. Para usar um Chromium já instalado: `CHROMIUM_PATH=/caminho/do/chrome npm run test:robot`.
 

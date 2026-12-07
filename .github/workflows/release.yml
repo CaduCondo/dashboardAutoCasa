@@ -1,6 +1,7 @@
 name: Release
 
-# Ao marcar uma versão (git tag v1.2.0 && git push origin v1.2.0) gera o zip do painel e publica na página de Releases.
+# Ao marcar uma versão (git tag v1.2.0 && git push origin v1.2.0) roda os testes do DEV e, só se passarem,
+# gera o zip do painel e publica na página de Releases.
 on:
   push:
     tags: ['v*']
@@ -9,8 +10,16 @@ permissions:
   contents: write
 
 jobs:
+  testes:
+    name: Mesmos testes do DEV (fase rápida + completa)
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: write
+      issues: write
+
   zip:
     name: Gerar o zip do painel
+    needs: testes   # fase rápida ou suíte completa vermelha = sem Release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

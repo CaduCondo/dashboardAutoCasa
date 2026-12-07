@@ -10,6 +10,7 @@ Force Tags        home-assistant    login
 
 *** Test Cases ***
 Cenário: Entrar com o Home Assistant conecta sem token de longa duração
+    [Tags]    smoke
     Dado que entrei com o Home Assistant
     Então o Home Assistant recebeu o pedido de login do painel
     E a sessão ficou guardada sem token de longa duração
@@ -19,6 +20,7 @@ Cenário: Entrar com o Home Assistant conecta sem token de longa duração
     E a página não tem erros de script
 
 Cenário: Acesso vencido é renovado sozinho ao abrir o painel
+    [Tags]    smoke
     Dado que entrei com o Home Assistant
     Quando o acesso do painel vence
     E recarrego a página
@@ -35,6 +37,7 @@ Cenário: Acesso recusado pelo Home Assistant é renovado uma vez e conecta
     E a página não tem erros de script
 
 Cenário: Sessão encerrada no Home Assistant volta para o botão de login
+    [Tags]    sanity
     Dado que entrei com o Home Assistant
     Quando o usuário encerra a sessão do painel no Home Assistant
     E recarrego a página
@@ -45,6 +48,7 @@ Cenário: Sessão encerrada no Home Assistant volta para o botão de login
     E a página não tem erros de script
 
 Cenário: Sair encerra a sessão também no Home Assistant
+    [Tags]    sanity
     Dado que entrei com o Home Assistant
     Quando abro a tela Conexão
     E toco em Sair

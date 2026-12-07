@@ -1,0 +1,72 @@
+name: Testes PROD
+
+# Roda no notebook da casa (runner self-hosted com a etiqueta "casa"), porque o Home Assistant só existe na rede de casa.
+# Disparo manual depois de publicar o painel (Actions > Testes PROD > Run workflow). Sem agendamento: nada de email sem motivo.
+# 1) Fase rápida: fumaça somente leitura (não aperta botão, não cria nada), no máximo 5 minutos.
+# 2) Completa (só se a rápida passar): ponta a ponta com massa própria (interruptor virtual criado e apagado pelo teste).
+# 3) Relatório: UM email "PROD", issue por falha, últimos 5 resultados. As fotos de produção NÃO vão para o GitHub.
+# Configuração: docs/CI.md
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: producao
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  producao:
+    name: Testes em produção (casa)
+    runs-on: [self-hosted, casa]
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      BASE_URL: ${{ vars.PROD_BASE_URL || 'http://homeassistant.local/local/painel' }}
+      HA_TOKEN: ${{ secrets.HA_TOKEN_TESTES }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          clean: true
+      - name: Ferramentas (só instala o navegador na primeira vez)
+        run: |
+          npm ci
+          python -m pip install -q -r tests/robot/requirements.txt
+          marca="$RUNNER_TOOL_CACHE/rfbrowser-$(python -m pip show robotframework-browser | sed -n 's/^Version: //p')"
+          if [ ! -f "$marca" ]; then rfbrowser init chromium && mkdir -p "$RUNNER_TOOL_CACHE" && touch "$marca"; fi
+      - name: Fase rápida - fumaça somente leitura (limite de 5 minutos)
+        id: rapido
+        timeout-minutes: 5
+        run: python -m robot --outputdir results/rapido --include smoke tests/robot/producao
+      - name: Suíte completa - ponta a ponta com massa própria
+        id: completo
+        timeout-minutes: 15
+        run: python -m robot --outputdir results/completo tests/robot/producao
+      - name: Relatório, issues e email
+        if: always() && steps.rapido.outcome != 'cancelled'
+        env:
+          SMTP_SERVIDOR: ${{ secrets.SMTP_SERVIDOR }}
+          SMTP_PORTA: ${{ secrets.SMTP_PORTA }}
+          SMTP_USUARIO: ${{ secrets.SMTP_USUARIO }}
+          SMTP_SENHA: ${{ secrets.SMTP_SENHA }}
+          EMAIL_PARA: ${{ secrets.EMAIL_PARA }}
+          GH_REPO: ${{ github.repository }}
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          PROJECT_OWNER: CaduCondo
+          PROJECT_NUMBER: '7'
+        run: |
+          python tools/relatorio.py baixar --dir .ci-historico
+          python tools/relatorio.py montar --ambiente PROD --historico .ci-historico/historico/prod.json \
+            --fase rapido=results/rapido/output.xml --fase completo=results/completo/output.xml
+          python tools/relatorio.py salvar --ambiente PROD
+          python tools/relatorio.py issues --ambiente PROD
+          if [ -s results/relatorio/issues.txt ] && [ -n "$PROJECT_TOKEN" ]; then
+            for n in $(cat results/relatorio/issues.txt); do node tools/quadro.js --issue "$n" || true; done
+          fi
+          python tools/relatorio.py email --ambiente PROD --enviar

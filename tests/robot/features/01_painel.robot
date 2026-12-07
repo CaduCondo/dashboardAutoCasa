@@ -11,6 +11,7 @@ Force Tags        painel    demo
 
 *** Test Cases ***
 Cenário: O painel abre com todos os blocos, câmeras e cenas
+    [Tags]    smoke
     Dado que abri o painel
     Então vejo 15 blocos de dispositivos
     E vejo 8 câmeras
@@ -19,6 +20,7 @@ Cenário: O painel abre com todos os blocos, câmeras e cenas
     E a página não tem erros de script
 
 Cenário: Ligar uma luz atualiza o cartão
+    [Tags]    smoke
     Dado que abri o painel
     Quando ligo a luz 2 em Luzes internas
     Então o bloco lights mostra 3/8
@@ -30,18 +32,21 @@ Cenário: Desligar tudo apaga as luzes
     Então o bloco lights mostra 0/8
 
 Cenário: A cena Boa noite apaga luzes e fecha persianas
+    [Tags]    sanity
     Dado que abri o painel
     Quando toco na cena Boa noite
     Então o bloco lights mostra 0/8
     E o bloco blinds mostra 0/3
 
 Cenário: O nome da câmera editado continua depois de recarregar
+    [Tags]    sanity
     Dado que abri o painel
     Quando renomeio a câmera 0 para "Portão principal"
     E recarrego a página
     Então a câmera 0 se chama "Portão principal"
 
 Cenário: O interfone mostra a chamada, atende, conta o tempo e encerra
+    [Tags]    sanity
     Dado que abri o painel
     Quando atendo a chamada do interfone
     Então vejo o cronômetro da chamada
@@ -50,6 +55,7 @@ Cenário: O interfone mostra a chamada, atende, conta o tempo e encerra
     Então vejo "Sem chamadas" na camada
 
 Cenário: O portão abre e o cartão acompanha
+    [Tags]    sanity
     Dado que abri o painel
     Então o bloco gate mostra Fechado
     Quando abro o portão

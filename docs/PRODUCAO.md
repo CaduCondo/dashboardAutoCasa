@@ -35,21 +35,21 @@ O script guarda a versão que estava no ar em `painel.anterior` antes de trocar.
 
 Depois de publicar, no tablet: recarregue a página (ou limpe o cache). O servidor do Home Assistant pode demorar alguns segundos para servir os arquivos novos.
 
-## 3. Teste de fumaça
+## 3. Testes em produção
 
-Somente leitura: abre o painel real, confere blocos, câmeras, planta 3D e erros de script. Não aperta nenhum botão da casa. Rode **na rede da casa**:
+Pelo GitHub: Actions > **Testes PROD** > Run workflow (roda no notebook da casa e manda o email "PROD"; configuração em [CI.md](CI.md)).
 
-```bash
-BASE_URL=http://ENDERECO-DO-HOME-ASSISTANT/local/painel npm run test:fumaca
-```
-
-Com o painel já configurado (login feito no tablet), exija também a conexão verde:
+À mão, **na rede da casa**:
 
 ```bash
-EXIGIR_CONEXAO=1 BASE_URL=http://ENDERECO-DO-HOME-ASSISTANT/local/painel npm run test:fumaca
+BASE_URL=http://ENDERECO-DO-HOME-ASSISTANT/local/painel npm run test:fumaca                 # somente leitura
+BASE_URL=http://ENDERECO-DO-HOME-ASSISTANT/local/painel HA_TOKEN=... npm run test:producao   # + ponta a ponta
 ```
 
-O relatório fica em `results/fumaca/report.html`. Instalação das ferramentas: [TESTES.md](TESTES.md).
+- **Fumaça** (somente leitura): painel, câmeras, planta 3D, sem erros de script; com `HA_TOKEN`, conecta ao Home Assistant sem nenhum vínculo. Não aperta nenhum botão da casa.
+- **Ponta a ponta**: cria um interruptor virtual "CI Teste Painel ..." no Home Assistant, liga e desliga pelo painel e pelo Home Assistant e **apaga no fim**. Nenhum aparelho real recebe comando.
+
+O relatório fica em `results/fumaca/report.html` ou `results/producao/report.html`. Instalação das ferramentas: [TESTES.md](TESTES.md).
 
 ## 4. Voltar atrás
 
