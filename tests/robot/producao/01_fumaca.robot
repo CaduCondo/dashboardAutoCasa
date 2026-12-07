@@ -1,57 +1,40 @@
 Language: pt-BR
 
 *** Settings ***
-Documentation     Teste de fumaça: confere o painel que a casa usa de verdade (somente leitura, não aperta nenhum botão).
-...               Uso: BASE_URL=http://ENDERECO-DO-HOME-ASSISTANT/local/painel (ex.: http://homeassistant.local/local/painel) npm run test:fumaca
-...               Com EXIGIR_CONEXAO=1 também exige a bolinha de conexão verde (painel já configurado).
-Library           Browser
-Library           OperatingSystem
-Suite Setup       Abrir O Painel De Produção
+Documentation     Fumaça de produção: confere o painel que a casa usa de verdade. SOMENTE LEITURA: não aperta nenhum botão
+...               e não cria nada. Uso: BASE_URL=http://homeassistant.local/local/painel npm run test:fumaca
+...               Com HA_TOKEN (token do usuário de testes) também confere a conexão com o Home Assistant real, sem vínculos.
+Resource          producao.resource
+Suite Setup       Abrir O Navegador De Produção
 Suite Teardown    Close Browser
-Force Tags        fumaca    producao
-
-*** Variables ***
-${BASE_URL}           %{BASE_URL=}
-${EXIGIR_CONEXAO}     %{EXIGIR_CONEXAO=}
-${CHROMIUM}           %{CHROMIUM_PATH=}
+Test Teardown     Fechar O Painel
+Force Tags        producao    smoke
 
 *** Test Cases ***
 Cenário: O painel de produção abre com os blocos, as câmeras e sem erros
+    Dado que abri o painel de produção
     Então vejo 15 blocos de dispositivos
     E vejo 8 câmeras
     E a página não tem erros de script
 
 Cenário: A planta 3D de produção desenha a casa
+    Dado que abri o painel de produção
     Quando abro a planta de produção
     Então vejo o desenho 3D de produção
 
-Cenário: O painel de produção está conectado ao Home Assistant
+Cenário: O painel de produção conecta ao Home Assistant real sem mandar comandos
     [Tags]    conexao
-    Skip If    '${EXIGIR_CONEXAO}' == ''    Defina EXIGIR_CONEXAO=1 para conferir a conexão.
-    Wait For Elements State    css=\#cfgDot.on    attached    timeout=15s
+    Exigir Token De Testes
+    Dado que abri o painel de produção conectado sem nenhum vínculo
+    Então vejo a conexão com o Home Assistant em verde
+    E a página não tem erros de script
 
 *** Keywords ***
-Abrir O Painel De Produção
-    Should Not Be Empty    ${BASE_URL}    Informe BASE_URL com o endereço do painel (sem /index.html no fim).
-    ${exe}=    Set Variable If    '${CHROMIUM}' == ''    ${NONE}    ${CHROMIUM}
-    New Browser    chromium    headless=True    executablePath=${exe}
-    ...    args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist","--no-sandbox"]
-    New Context    viewport={"width": 1280, "height": 800}
-    New Page    ${BASE_URL}/index.html
-    Wait For Elements State    css=.tile >> nth=0    attached    timeout=15s
+Que abri o painel de produção
+    Abrir O Painel De Produção
 
-Vejo ${n:\d+} blocos de dispositivos
-    Get Element Count    css=.tile    ==    ${n}
-
-Vejo ${n:\d+} câmeras
-    Get Element Count    css=.cam    ==    ${n}
-
-A página não tem erros de script
-    ${erros}=    Get Page Errors
-    Should Be Empty    ${erros}
-
-Abro a planta de produção
-    Go To    ${BASE_URL}/index.html\#planta
-
-Vejo o desenho 3D de produção
-    Wait For Elements State    css=\#stage canvas    visible    timeout=15s
+Que abri o painel de produção conectado sem nenhum vínculo
+    [Documentation]    Sem vínculos o painel não tem como mandar comando a nenhum aparelho: só lê os estados.
+    ${cfg}=    Evaluate    json.dumps({'url': $HA_URL, 'token': $HA_TOKEN, 'map': {}})    modules=json
+    Log    MASSA: usuário de testes do Home Assistant (token em HA_TOKEN), zero vínculos (nenhum aparelho pode receber comando)
+    Abrir O Painel De Produção    ${cfg}

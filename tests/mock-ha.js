@@ -10,7 +10,7 @@ const { WebSocketServer } = require('ws');
 function startMockHA(initial) {
   const states = {};
   Object.entries(initial).forEach(([id, v]) => { states[id] = { entity_id: id, state: v.state, attributes: v.attributes || {} }; });
-  const calls = [], clients = new Set();
+  const calls = [], clients = new Set(), helpers = [];
   const server = http.createServer(onHttp);
   const wss = new WebSocketServer({ server });
   const token = 'TESTTOKEN';
@@ -69,7 +69,26 @@ function startMockHA(initial) {
       else if (m.type === 'subscribe_events') ws.send(JSON.stringify({ id: m.id, type: 'result', success: true, result: null }));
       else if (m.type === 'call_service') {
         calls.push({ domain: m.domain, service: m.service, data: m.service_data || {}, entity: m.target && m.target.entity_id });
+        // ajudantes input_boolean mudam de estado como no Home Assistant real (usados pela massa dos testes de produção)
+        const alvo = m.target && m.target.entity_id;
+        [].concat(alvo || []).filter(e => e.startsWith('input_boolean.') && states[e]).forEach(e => {
+          const novoEstado = m.service === 'toggle' ? (states[e].state === 'on' ? 'off' : 'on') : m.service === 'turn_on' ? 'on' : m.service === 'turn_off' ? 'off' : states[e].state;
+          setState(e, novoEstado, {});
+        });
         ws.send(JSON.stringify({ id: m.id, type: 'result', success: true, result: {} }));
+      } else if (m.type === 'input_boolean/list') {
+        ws.send(JSON.stringify({ id: m.id, type: 'result', success: true, result: helpers.slice() }));
+      } else if (m.type === 'input_boolean/create') {
+        const id = String(m.name).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+        const h = { id, name: m.name, icon: m.icon };
+        helpers.push(h);
+        setState('input_boolean.' + id, m.initial ? 'on' : 'off', { friendly_name: m.name });
+        ws.send(JSON.stringify({ id: m.id, type: 'result', success: true, result: h }));
+      } else if (m.type === 'input_boolean/delete') {
+        const i = helpers.findIndex(h => h.id === m.input_boolean_id);
+        if (i < 0) return ws.send(JSON.stringify({ id: m.id, type: 'result', success: false, error: { code: 'not_found', message: 'Unable to find input_boolean_id' } }));
+        helpers.splice(i, 1); delete states['input_boolean.' + m.input_boolean_id];
+        ws.send(JSON.stringify({ id: m.id, type: 'result', success: true, result: null }));
       }
     });
   });
@@ -80,7 +99,7 @@ function startMockHA(initial) {
     clients.forEach(c => c.send(msg));
   }
   return new Promise(res => server.listen(0, '127.0.0.1', () => res({
-    url: 'http://127.0.0.1:' + server.address().port, token, calls, setState, states, authLog,
+    url: 'http://127.0.0.1:' + server.address().port, token, calls, setState, states, authLog, helpers,
     /** o acesso de 30 min venceu: só o refresh token ainda vale */
     expireAccess: () => accesses.clear(),
     /** o usuário encerrou a sessão no perfil do Home Assistant */
