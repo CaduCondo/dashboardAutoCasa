@@ -13,9 +13,9 @@ Desenvolver → Testar → Commitar → Testar → Produção → Testar → (vo
 | **Desenvolver** | Mudança pequena numa branch da issue. | Ambiente de desenvolvimento (sessão do Claude) | `estado:andamento` |
 | **Testar** | `npm run lint`, testes de lógica e o Robot Framework (BDD) local. | Ambiente de desenvolvimento | `estado:andamento` |
 | **Commitar** | Commits pequenos e separados, com `Refs #N`. | Branch | `estado:andamento` |
-| **Testar** | O GitHub Actions repete tudo no Pull Request. Só segue se estiver verde. | GitHub Actions | `estado:teste` |
+| **Testar** | O GitHub Actions repete tudo no Pull Request: fase rápida (smoke + sanity) e, se passar, a completa. Só segue se estiver verde. | GitHub Actions | `estado:teste` |
 | **Produção** | Merge na `main` e publicação no painel real (ver [PRODUCAO.md](PRODUCAO.md)). | `main` / Home Assistant da casa | `estado:teste` |
-| **Testar** | Teste de fumaça em produção (e, quando há aparelhos, teste com o usuário). | Painel real | `estado:feito` só se passar |
+| **Testar** | Testes PROD (fumaça + ponta a ponta com massa própria) e, quando há aparelhos, teste com o usuário. | Painel real | `estado:feito` só se passar |
 
 Regra de ouro: **nada é "Feito" sem teste verde depois da produção.** Se falhar, volta para `estado:andamento` com um comentário dizendo o que falhou.
 
@@ -56,7 +56,8 @@ Outras etiquetas: `tipo:feature`, `tipo:bug`, `tipo:docs`, `tipo:infra`, `area:p
 
 - Uma branch por issue: `feat/24-testes-bdd`, `fix/20-porta-errada`, `docs/27-processo`.
 - A `main` só recebe código por **Pull Request**, que descreve o que mudou, como foi testado e o que ficou de fora.
-- O **GitHub Actions** roda lint, testes de lógica e os cenários BDD em Robot Framework. Pull Request vermelho não entra.
+- O **GitHub Actions** roda lint, testes de lógica e os cenários BDD em Robot Framework, em duas fases ([CI.md](CI.md)). Pull Request vermelho não entra.
+- Falha na `main` ou em produção abre issue sozinha (`origem:ci`) e manda o email do relatório.
 - Commits da branch ficam como estão (sem juntar tudo num só), para o histórico contar a história.
 
 ## 6. Documentação acompanha o código

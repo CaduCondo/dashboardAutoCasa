@@ -1,6 +1,6 @@
 # Testes
 
-O projeto tem três camadas (34 cenários funcionais em Robot, divididos em painel, planta, Home Assistant e login). Todas rodam sozinhas no GitHub Actions a cada push e Pull Request (`.github/workflows/ci.yml`).
+O projeto tem três camadas (34 cenários funcionais em Robot, divididos em painel, planta, Home Assistant e login, mais 5 de produção). Rodam sozinhas no GitHub Actions a cada push e Pull Request (`.github/workflows/ci.yml`), em duas fases: a **rápida** (smoke + sanity, até 5 minutos) e a **completa**, que só roda se a rápida passar. Fases, produção, issues automáticas e o email do relatório: [CI.md](CI.md).
 
 | Camada | Para quê | Comando | Ferramenta |
 |---|---|---|---|
@@ -49,12 +49,18 @@ Cenário: Ligar uma luz atualiza o cartão
 
 As frases ficam em `tests/robot/resources/painel.resource`. Crie uma frase nova ali quando faltar, e escreva o cenário só com frases.
 
-## Teste em produção (fumaça)
+Só a fase rápida, como o CI faz: `python -m robot --outputdir results/rapido $(node tools/selecionar_testes.js js/bridge.js) tests/robot/features`.
 
-Um teste de fumaça (somente leitura) aponta para o painel real, na rede da casa: `BASE_URL=http://ENDERECO-DO-HOME-ASSISTANT/local/painel npm run test:fumaca` (na casa: `http://homeassistant.local`, sem `:8123`). Veja [PRODUCAO.md](PRODUCAO.md).
+Cada cenário guarda uma foto da tela no fim (`evidencia-*.jpeg`) e registra a massa usada (`MASSA:` no log). O relatório do CI usa as duas.
+
+## Teste em produção
+
+`tests/robot/producao/`: fumaça somente leitura (`npm run test:fumaca`) e ponta a ponta com massa própria, criada e apagada pelo teste (`npm run test:producao`, precisa de `HA_TOKEN`). Rode na rede da casa com `BASE_URL=http://homeassistant.local/local/painel` (sem `:8123`). Veja [PRODUCAO.md](PRODUCAO.md) e [CI.md](CI.md).
 
 ## Regras
 
 - Todo Pull Request com mudança no painel traz ou atualiza cenários.
 - Um cenário que falha porque o comportamento mudou de propósito é corrigido no mesmo Pull Request.
 - Um cenário novo deve ser visto falhando uma vez antes de passar (para não ser um teste que nunca falha).
+- Cenário novo que é do que não pode quebrar ganha `[Tags] smoke`; caminho principal da área ganha `[Tags] sanity` (veja [CI.md](CI.md)).
+- Teste de produção nunca mexe em aparelho nem em dado real: cria a própria massa e apaga no fim.

@@ -30,6 +30,7 @@ Painel de demonstração, planta 3D com editor de portas e janelas, cenas, regra
 | #25 | Kanban atualizado automaticamente | feito (testado com o quadro real em 19/11/2026) |
 | #26 | Portar os 27 testes JavaScript para Robot | feito (27 cenários; versão JS removida) |
 | #28 | Fluxo de produção e teste de fumaça | feito (docs/PRODUCAO.md) |
+| #45 | Testes em duas fases (smoke/sanity e completo), testes em produção com massa própria e relatório do CI por email | em teste (docs/CI.md) |
 
 Saída da fase: todo Pull Request passa por testes automáticos, e o quadro se atualiza sozinho.
 
