@@ -37,12 +37,16 @@ Encerrar Ambiente
     Painel.Parar Tudo
 
 Abrir Painel Em Modo Demonstração
+    Registrar Massa    modo demonstração (sem Home Assistant), navegador limpo: localStorage vazio, 1280x800
     New Context    viewport={"width": 1280, "height": 800}
     New Page    ${BASE}/index.html
     Wait For Elements State    css=.tile >> nth=0    attached
 
 Abrir Painel Conectado Ao Home Assistant
     [Arguments]    ${token}=${TOKEN_CERTO}    ${vinculos}=${VINCULOS}    ${url}=${HA_URL}
+    ${tipo}=    Set Variable If    '${token}' == '${TOKEN_CERTO}'    token de teste válido    token inválido (${token})
+    ${qtd}=    Get Length    ${vinculos}
+    Registrar Massa    Home Assistant falso em ${url} (estados iniciais de tests/mock-ha-server.js), ${tipo}, ${qtd} vínculos: ${vinculos}
     Painel.Limpar Chamadas
     New Context    viewport={"width": 1280, "height": 800}
     New Page    ${BASE}/index.html
@@ -52,7 +56,20 @@ Abrir Painel Conectado Ao Home Assistant
     Wait For Elements State    css=.tile >> nth=0    attached
 
 Fechar Contexto
+    Registrar Evidência
     Close Context
+
+# ---------- evidência e massa (lidas pelo relatório do CI, tools/relatorio.py) ----------
+Registrar Evidência
+    [Documentation]    Foto da tela no fim de cada cenário, passando ou falhando. O relatório do CI liga a foto ao cenário.
+    ${nome}=    Evaluate    re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFKD', $TEST_NAME.split(':', 1)[-1]).encode('ascii', 'ignore').decode().lower()).strip('-')[:70]    modules=re,unicodedata
+    ${arquivo}=    Run Keyword And Ignore Error    Take Screenshot    filename=evidencia-${nome}    fileType=jpeg    quality=70
+    IF    '${arquivo}[0]' == 'PASS'    Log    EVIDENCIA: ${arquivo}[1]
+
+Registrar Massa
+    [Documentation]    Anota no log a massa de teste usada no cenário (o relatório copia para a issue se o cenário falhar).
+    [Arguments]    ${descricao}
+    Log    MASSA: ${descricao}
 
 # ---------- ações genéricas ----------
 Abrir O Bloco
@@ -425,6 +442,7 @@ Fecho a camada
 
 # ---------- login pelo Home Assistant (issue 41) ----------
 Que abri o painel com o endereço do Home Assistant e sem login
+    Registrar Massa    Home Assistant falso em ${HA_URL}, usuário sem sessão (login pelo Home Assistant, aprovado na hora pelo simulador), vínculos: ${VINCULOS}
     Painel.Limpar Chamadas
     New Context    viewport={"width": 1280, "height": 800}
     New Page    ${BASE}/index.html

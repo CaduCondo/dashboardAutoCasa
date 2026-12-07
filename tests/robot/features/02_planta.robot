@@ -11,6 +11,7 @@ Force Tags        planta    demo
 
 *** Test Cases ***
 Cenário: A planta 3D desenha a casa e alterna uma luz
+    [Tags]    smoke
     Dado que abri a planta 3D
     Então vejo o desenho 3D com pelo menos 40 ícones
     E o ícone lights:area_gourmet está apagado
@@ -21,6 +22,7 @@ Cenário: A planta 3D desenha a casa e alterna uma luz
     E a página não tem erros de script
 
 Cenário: Adicionar e excluir uma porta no editor do mapa
+    [Tags]    sanity
     Dado que abri a planta 3D
     Quando entro no modo Editar mapa em Portas e janelas
     Então existem mais de 20 marcas de portas e janelas
@@ -49,6 +51,7 @@ Cenário: Os botões de vista, de paredes e de planta original funcionam
     E a página não tem erros de script
 
 Cenário: Arrastar um ícone no modo de edição move e guarda a posição
+    [Tags]    sanity
     Dado que abri a planta 3D
     Quando entro no modo Editar mapa
     Então o ícone lights:sala_de_estar nasceu longe do canto da tela

@@ -10,6 +10,7 @@ Force Tags        home-assistant
 
 *** Test Cases ***
 Cenário: Conecta e traz os estados reais sem devolver comandos
+    [Tags]    smoke
     Dado que abri o painel conectado ao Home Assistant
     Então vejo a conexão com o Home Assistant em verde
     E o bloco lights mostra 1/8
@@ -18,11 +19,13 @@ Cenário: Conecta e traz os estados reais sem devolver comandos
     E o Home Assistant não recebeu nenhum comando
 
 Cenário: Ligar uma luz no painel manda o comando certo
+    [Tags]    smoke
     Dado que abri o painel conectado ao Home Assistant
     Quando ligo a luz 1 pelo painel
     Então o Home Assistant recebeu turn_on para light.cozinha
 
 Cenário: Vínculos salvos no formato antigo continuam valendo
+    [Tags]    sanity
     Dado que abri o painel com vínculos salvos no formato antigo
     Então vejo a conexão com o Home Assistant em verde
     Quando ligo a luz 1 pelo painel
@@ -34,6 +37,7 @@ Cenário: Vínculos salvos no formato antigo continuam valendo
     E a página não tem erros de script
 
 Cenário: Mudança feita no Home Assistant aparece no painel
+    [Tags]    sanity
     Dado que abri o painel conectado ao Home Assistant
     Quando o Home Assistant desliga light.sala_de_estar
     Então o bloco lights mostra 0/8
@@ -54,6 +58,7 @@ Cenário: Luz sem vínculo não envia nada ao Home Assistant
     Então o Home Assistant não recebeu nenhum comando
 
 Cenário: Ar-condicionado, persiana, TV e portão geram os serviços corretos
+    [Tags]    smoke
     Dado que abri o painel conectado ao Home Assistant
     Quando aumento a temperatura do ar-condicionado 0
     Então o Home Assistant recebeu set_temperature para climate.daikin_sala com temperature 24
@@ -68,6 +73,7 @@ Cenário: Ar-condicionado, persiana, TV e portão geram os serviços corretos
     Então o bloco gate mostra Aberto
 
 Cenário: A cena Boa noite apaga no Home Assistant as luzes e a TV vinculadas
+    [Tags]    sanity
     Dado que abri o painel conectado ao Home Assistant
     E que o Home Assistant tem light.cozinha em on
     E o bloco lights mostra 2/8
@@ -83,6 +89,7 @@ Cenário: O alimentador e o aspirador enviam botão e início de limpeza
     Então o Home Assistant recebeu start para vacuum.aspirador
 
 Cenário: O interfone toca quando o sensor liga e some quando desliga
+    [Tags]    sanity
     Dado que abri o painel conectado ao Home Assistant
     Então não vejo a chamada de demonstração
     Quando o Home Assistant informa que binary_sensor.interfone está on
@@ -91,6 +98,7 @@ Cenário: O interfone toca quando o sensor liga e some quando desliga
     Então não vejo a chamada de demonstração
 
 Cenário: Home Assistant fora do ar não gera erro de script
+    [Tags]    smoke
     Dado que abri o painel conectado a um Home Assistant fora do ar
     Quando espero 800 milissegundos
     Então a conexão com o Home Assistant não está em verde
