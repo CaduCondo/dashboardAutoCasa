@@ -12,6 +12,7 @@ const estadoDe = coluna => 'estado:' + (ESTADO[coluna] || 'backlog');
 const CORES = { tipo: '1d76db', area: '0e8a16', prioridade: 'd93f0b', estado: 'fbca04', bloqueado: 'b60205' };
 
 function parseIssue(text, file) {
+  text = text.replace(/\r\n/g, '\n'); // no Windows (autocrlf) os .md chegam com CRLF
   const m = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!m) throw new Error(`${file}: faltam os dados do topo (---)`);
   const meta = {};

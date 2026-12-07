@@ -16,7 +16,7 @@ O painel entra com o **login do próprio Home Assistant**, como o app oficial: n
 
 ## 4. Colocar o painel para rodar
 
-**Opção A (recomendada): dentro do próprio Home Assistant.** Copie a pasta do projeto para `config/www/painel/` do Home Assistant e abra `http://IP-DO-HOME-ASSISTANT:8123/local/painel/index.html`. Fica no mesmo endereço, então não há bloqueio de CORS.
+**Opção A (recomendada): dentro do próprio Home Assistant.** Copie a pasta do projeto para `config/www/painel/` do Home Assistant e abra `http://ENDERECO-DO-HOME-ASSISTANT/local/painel/index.html` (o endereço que o Home Assistant mostra; na casa é `http://homeassistant.local`, porta 80, sem `:8123`). Fica no mesmo endereço, então não há bloqueio de CORS.
 
 **Opção B: em outro computador** (`npm start`). O login e a conexão vêm de outro endereço, então adicione ao `configuration.yaml` do Home Assistant:
 
@@ -33,7 +33,7 @@ e reinicie o Home Assistant.
 ## 5. Conectar o painel
 
 1. Abra o painel e toque em **Conexão** (canto superior direito).
-2. Endereço: já vem preenchido quando o painel está dentro do Home Assistant (Opção A); na Opção B, `http://IP-DO-HOME-ASSISTANT:8123`.
+2. Endereço: já vem preenchido quando o painel está dentro do Home Assistant (Opção A); na Opção B, o endereço do Home Assistant (`http://IP:8123` por padrão; na casa, `http://homeassistant.local`).
 3. **Entrar com o Home Assistant**: abre a tela de login do Home Assistant; entre com o usuário do painel. Você volta para o painel e a bolinha fica verde.
    - O acesso dura 30 minutos e é renovado sozinho. Se a sessão for encerrada no Home Assistant, o painel avisa e mostra o botão de entrar de novo.
    - **Sair** encerra a sessão também no Home Assistant.
