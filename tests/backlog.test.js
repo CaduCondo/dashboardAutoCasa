@@ -22,3 +22,8 @@ test('backlog: o que está bloqueado tem a etiqueta ou o motivo escrito', () => 
 test('parseIssue: recusa arquivo sem cabeçalho', () => {
   assert.throws(() => parseIssue('sem cabeçalho', 'x.md'), /faltam os dados/);
 });
+test('parseIssue: aceita arquivo com quebras de linha do Windows (CRLF)', () => {
+  const i = parseIssue('---\r\ntitle: Teste\r\nlabels: tipo:bug\r\n---\r\n## Critérios de aceite\r\n- [ ] ok\r\n', '99-teste.md');
+  assert.equal(i.title, 'Teste');
+  assert.match(i.body, /## Critérios de aceite\n- \[ \]/);
+});
