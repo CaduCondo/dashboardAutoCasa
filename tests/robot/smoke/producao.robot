@@ -2,7 +2,7 @@ Language: pt-BR
 
 *** Settings ***
 Documentation     Teste de fumaça: confere o painel que a casa usa de verdade (somente leitura, não aperta nenhum botão).
-...               Uso: BASE_URL=http://IP-DO-HOME-ASSISTANT:8123/local/painel npm run test:fumaca
+...               Uso: BASE_URL=http://ENDERECO-DO-HOME-ASSISTANT/local/painel (ex.: http://homeassistant.local/local/painel) npm run test:fumaca
 ...               Com EXIGIR_CONEXAO=1 também exige a bolinha de conexão verde (painel já configurado).
 Library           Browser
 Library           OperatingSystem

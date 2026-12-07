@@ -1,6 +1,8 @@
 # Produção: publicar, testar e voltar atrás
 
-"Produção" é o painel que a casa usa de verdade: a pasta `config/www/painel/` do Home Assistant, aberta no tablet em `http://IP-DO-HOME-ASSISTANT:8123/local/painel/index.html`.
+"Produção" é o painel que a casa usa de verdade: a pasta `config/www/painel/` do Home Assistant, aberta no tablet em `http://ENDERECO-DO-HOME-ASSISTANT/local/painel/index.html`.
+
+`ENDERECO-DO-HOME-ASSISTANT` é o endereço que o próprio Home Assistant mostra (em Configurações > Sistema > Rede, ou no console da máquina virtual). O padrão é `IP:8123`, mas na casa ele responde na porta 80: `http://homeassistant.local` ou `http://192.168.68.57`, **sem** `:8123`.
 
 Regra do projeto: **nada é "Feito" sem o teste de fumaça verde depois da publicação** (veja [PROCESSO.md](PROCESSO.md)).
 
@@ -38,13 +40,13 @@ Depois de publicar, no tablet: recarregue a página (ou limpe o cache). O servid
 Somente leitura: abre o painel real, confere blocos, câmeras, planta 3D e erros de script. Não aperta nenhum botão da casa. Rode **na rede da casa**:
 
 ```bash
-BASE_URL=http://IP-DO-HOME-ASSISTANT:8123/local/painel npm run test:fumaca
+BASE_URL=http://ENDERECO-DO-HOME-ASSISTANT/local/painel npm run test:fumaca
 ```
 
 Com o painel já configurado (login feito no tablet), exija também a conexão verde:
 
 ```bash
-EXIGIR_CONEXAO=1 BASE_URL=http://IP-DO-HOME-ASSISTANT:8123/local/painel npm run test:fumaca
+EXIGIR_CONEXAO=1 BASE_URL=http://ENDERECO-DO-HOME-ASSISTANT/local/painel npm run test:fumaca
 ```
 
 O relatório fica em `results/fumaca/report.html`. Instalação das ferramentas: [TESTES.md](TESTES.md).
