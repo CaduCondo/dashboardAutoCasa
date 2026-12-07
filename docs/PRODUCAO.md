@@ -2,7 +2,9 @@
 
 "Produção" é o painel que a casa usa de verdade: a pasta `config/www/painel/` do Home Assistant, aberta no tablet em `http://ENDERECO-DO-HOME-ASSISTANT/local/painel/index.html`.
 
-`ENDERECO-DO-HOME-ASSISTANT` é o endereço que o próprio Home Assistant mostra (em Configurações > Sistema > Rede, ou no console da máquina virtual). O padrão é `IP:8123`, mas na casa ele responde na porta 80: `http://homeassistant.local` ou `http://192.168.68.57`, **sem** `:8123`.
+`ENDERECO-DO-HOME-ASSISTANT` é o endereço que o próprio Home Assistant mostra (em Configurações > Sistema > Rede, ou no console da máquina virtual). O padrão é `IP:8123`, mas na casa ele responde na porta 80: `http://homeassistant.local` ou `http://IP-DA-VM`, **sem** `:8123`.
+
+O IP da máquina virtual vem do roteador e **muda** quando ela reinicia, enquanto não houver reserva de IP (era `192.168.68.57`; em 7/12/2026 virou `192.168.68.65`). Se o painel "sumir" do tablet, descubra o IP atual no notebook com `arp -a | findstr 08-00-27` (o MAC da VM começa com `08-00-27`) e reserve esse IP no roteador para o MAC da VM.
 
 Regra do projeto: **nada é "Feito" sem o teste de fumaça verde depois da publicação** (veja [PROCESSO.md](PROCESSO.md)).
 

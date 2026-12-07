@@ -48,20 +48,28 @@
 
   /* painel -> Home Assistant */
   function afterRefresh() {
-    if (status !== 'on' || inbound) return;
+    if (inbound) return;
     const cur = snapshot();
-    if (last) {
-      Object.keys(cur).forEach(ref => {
-        if (JSON.stringify(cur[ref]) === JSON.stringify(last[ref])) return;
-        const ent = cfg.map[ref], it = itemOf(ref);
-        if (!ent || !it) return;
-        Logic.FIELDS[it.k].forEach((f, n) => {
-          if (JSON.stringify(cur[ref][n]) === JSON.stringify(last[ref] && last[ref][n])) return;
-          Logic.serviceFor(it.k, ent, { field: f, value: cur[ref][n], item: it }).forEach(callService);
-        });
-      });
-    }
+    const changed = last ? Object.keys(cur).filter(ref => JSON.stringify(cur[ref]) !== JSON.stringify(last[ref])) : [];
+    const prev = last;
     last = cur;
+    if (!changed.length) return;
+    // Sem isso a mudança fica só na tela e parece que "o botão não funciona".
+    if (status !== 'on') {
+      if (enabled()) toast('Sem conexão com o Home Assistant: a mudança ficou só na tela. Veja Conexão.');
+      return;
+    }
+    const unlinked = [];
+    changed.forEach(ref => {
+      const ent = cfg.map[ref], it = itemOf(ref);
+      if (!it) return;
+      if (!ent) { unlinked.push(it.n || ref); return; }
+      Logic.FIELDS[it.k].forEach((f, n) => {
+        if (JSON.stringify(cur[ref][n]) === JSON.stringify(prev[ref] && prev[ref][n])) return;
+        Logic.serviceFor(it.k, ent, { field: f, value: cur[ref][n], item: it }).forEach(callService);
+      });
+    });
+    if (unlinked.length) toast('Sem vínculo com o Home Assistant: ' + unlinked.join(', ') + '. Ligue em Conexão > Vínculos.');
   }
   function soon() { clearTimeout(soonT); soonT = setTimeout(afterRefresh, 250); }
   function callService(c) {
