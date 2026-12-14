@@ -24,7 +24,7 @@ Para abrir no tablet na mesma rede: `HOST=0.0.0.0 npm start` e acesse `http://IP
 
 ## Conectar de verdade
 
-Nunca usou o Home Assistant? Comece por [docs/COMECAR_AQUI.md](docs/COMECAR_AQUI.md). Depois leia [docs/INSTALACAO.md](docs/INSTALACAO.md) (passo a passo do Home Assistant e do painel) e [docs/INTEGRACOES.md](docs/INTEGRACOES.md) (o que usar para cada app: Guardian, Allo Plus, SmartLife, Sonoff, LG, TCL, Daikin, Tapo).
+Nunca usou o Home Assistant? Comece por [docs/COMECAR_AQUI.md](docs/COMECAR_AQUI.md). Depois leia [docs/INSTALACAO.md](docs/INSTALACAO.md) (passo a passo do Home Assistant e do painel) e [docs/INTEGRACOES.md](docs/INTEGRACOES.md) (o que usar para cada app: Guardian, Allo Plus, SmartLife, Sonoff, LG, TCL, Daikin, Tapo). Para renomear para a Alexa e recuperar interruptores que se perderam: [docs/NOMES_E_INTERRUPTORES.md](docs/NOMES_E_INTERRUPTORES.md).
 
 Resumo: instalar o Home Assistant, adicionar cada integração, abrir o painel, tocar em **Conexão** e em **Entrar com o Home Assistant** (login do próprio Home Assistant, sem token), vincular cada dispositivo a uma entidade (há botão de sugestão automática) e exportar cenas, regras e horários para o Home Assistant.
 
