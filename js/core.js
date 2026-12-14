@@ -18,7 +18,8 @@ const IC={
  mic:'M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 11a7 7 0 0 1-14 0M12 18v4',
  list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
  cam:'M3 7h12v10H3zM15 11l6-3v8l-6-3z',
- expand:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'
+ expand:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+ alert:'M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01'
 };
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const $=s=>document.querySelector(s);
@@ -76,7 +77,11 @@ gi('blinds').forEach(it=>it.sch=[{d:[1,2,3,4,5],t:'07:00',a:'Abrir',on:true},{d:
 gi('pet')[0].sch=[{d:ALL,t:'07:30',on:true},{d:ALL,t:'18:30',on:true}];
 gi('pet')[1].sch=[{d:[2,4],t:'10:00',on:true}];
 
-function save(){try{const s={};GROUPS.forEach(g=>g.items.forEach(it=>{if(it.sch)s[Logic.refOf(g,it)]=it.sch}));localStorage.setItem('casa.cfg',JSON.stringify({sch:s,scenes:SCENES,rules:RULES,voice:VOICE,cams:CAMS.map(c=>c.n),pos3:POS3,ops:OPS,planVer:PLAN_VER}))}catch(e){}}
+/* Nomes: o original fica em n0; o salvo guarda só o que o usuário mudou (dispositivos pelo id fixo, cômodos pela posição na planta). */
+GROUPS.forEach(g=>g.items.forEach(it=>{it.n0=it.n}));
+let ROOMN={};
+function names(){const o={};GROUPS.forEach(g=>g.items.forEach(it=>{if(it.n!==it.n0&&it.n)o[Logic.refOf(g,it)]=it.n}));return o}
+function save(){try{const s={};GROUPS.forEach(g=>g.items.forEach(it=>{if(it.sch)s[Logic.refOf(g,it)]=it.sch}));localStorage.setItem('casa.cfg',JSON.stringify({sch:s,scenes:SCENES,rules:RULES,voice:VOICE,cams:CAMS.map(c=>c.n),names:names(),rooms:ROOMN,pos3:POS3,ops:OPS,planVer:PLAN_VER}))}catch(e){}}
 function schTxt(it){const s=(it.sch||[]).filter(x=>x.on);if(!s.length)return '';return s.map(x=>{const dias=x.d.length===7?'Todos os dias':x.d.length?x.d.map(i=>DIAS[i]).join(', '):'Sem dias';const w=it.sk==='cover'?x.a+' às '+x.t:it.sk==='dur'?x.t+' · '+x.m+' min':'às '+x.t;return dias+' · '+w}).join(' | ')}
 
 /* ---------- cenas, regras e interfone ---------- */
@@ -87,7 +92,8 @@ const ACTN={on:'Ligar',off:'Desligar',open:'Abrir',close:'Fechar',feed:'Soltar r
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;');
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 function acts(it){switch(it.k){case 'toggle':case 'ac':case 'heater':case 'tv':return ['on','off'];case 'cover':case 'gate':return ['open','close'];case 'feeder':return ['feed'];case 'vac':return ['clean','dock'];default:return []}}
-const lab=(g,it)=>(PRE[g.id]?PRE[g.id]+' ':'')+it.n;
+/* "Luz" + nome, a não ser que o nome já comece com a palavra (ex.: "Luz da sala"). */
+const lab=(g,it)=>{const p=PRE[g.id];return p&&!Logic.slug(it.n).startsWith(Logic.slug(p).split('_')[0])?p+' '+it.n:it.n};
 function resolve(ref){const [id,x]=ref.split(':');if(id==='g'){const g=GROUPS.find(q=>q.id===x);return g?{items:g.items,label:ALLN[g.id]||g.name}:null}const f=Logic.findItem(GROUPS,ref);return f?{items:[f.it],label:lab(f.g,f.it)}:null}
 function apply(act,it){
   if(act==='on')it.on=true;else if(act==='off')it.on=false;
@@ -117,13 +123,16 @@ let RULES=[
  {id:'r4',on:false,trig:'sunrise',scene:'s2'}
 ];
 /* Configuração salva. Versões antigas guardavam os dispositivos pela posição na lista (lights0, "lights:0"); aqui viram o id fixo. */
-try{let c=JSON.parse(localStorage.getItem('casa.cfg')||'null');if(c){c=Logic.migrateRefs(GROUPS,c);GROUPS.forEach(g=>g.items.forEach((it,i)=>{const s=c.sch&&(c.sch[Logic.refOf(g,it)]||c.sch[g.id+i]);if(s)it.sch=s}));if(c.scenes)SCENES=c.scenes;if(c.rules)RULES=c.rules;if(c.voice)VOICE=c.voice;if(c.cams)c.cams.forEach((n,i)=>{if(CAMS[i]&&n)CAMS[i].n=n});if(c.pos3)POS3=c.pos3}}catch(e){}
+try{let c=JSON.parse(localStorage.getItem('casa.cfg')||'null');if(c){c=Logic.migrateRefs(GROUPS,c);GROUPS.forEach(g=>g.items.forEach((it,i)=>{const s=c.sch&&(c.sch[Logic.refOf(g,it)]||c.sch[g.id+i]);if(s)it.sch=s}));if(c.scenes)SCENES=c.scenes;if(c.rules)RULES=c.rules;if(c.voice)VOICE=c.voice;if(c.cams)c.cams.forEach((n,i)=>{if(CAMS[i]&&n)CAMS[i].n=n});if(c.names)Object.keys(c.names).forEach(r=>{const f=Logic.findItem(GROUPS,r);if(f&&c.names[r])f.it.n=c.names[r]});if(c.rooms)ROOMN=c.rooms;if(c.pos3)POS3=c.pos3}}catch(e){}
 function renderScenes(){$('#scenes').innerHTML=SCENES.map(sc=>`<button class='scn ${RAN===sc.id?'ran':''}' data-a='srun' data-id='${sc.id}'>${ic(sc.icon||'play')}${esc(sc.name)}</button>`).join('')+`<button class='scn ghost' data-view='scenes'>Editar cenas</button><button class='scn ghost' data-view='print'>${ic('list')}Lista para imprimir</button>`}
 function updateBanner(){$('#banner').hidden=!(call==='ring'&&!(open&&open.v==='call'))}
 function extraTiles(){
   const rOn=RULES.filter(r=>r.on).length;
   const mk=(v,name,ico,big,lbl,src)=>`<article class='tile'><button class='open' data-view='${v}' aria-label='${name}: ${big} ${lbl}. Abrir'><span class='top'><span class='ico'>${ic(ico)}</span></span><span class='nm'>${name}</span><span class='big'>${big}</span><span class='lbl'>${lbl}</span><span class='src'>${src}</span></button></article>`;
-  return mk('scenes','Cenas','play',SCENES.length,'frases de voz e botões','Alexa · Google')+mk('rules','Regras automáticas','bolt',rOn,'ativas','A casa faz sozinha');
+  const bad=window.Bridge?Bridge.problems().length:0,conn=window.Bridge&&Bridge.status()==='on',tips=nameRows().filter(r=>r.tips.length).length;
+  return mk('scenes','Cenas','play',SCENES.length,'frases de voz e botões','Alexa · Google')+mk('rules','Regras automáticas','bolt',rOn,'ativas','A casa faz sozinha')
+   +mk('health','Precisam de atenção','alert',bad,bad===1?'dispositivo com problema':bad?'dispositivos com problema':'tudo respondendo',conn?'Home Assistant':'Sem conexão: só vínculos')
+   +mk('names','Nomes e Alexa','mic',tips,tips===1?'nome para melhorar':tips?'nomes para melhorar':'nomes bons para a Alexa','Toque para renomear');
 }
 
 /* ---------- resumo dos blocos ---------- */
@@ -279,6 +288,23 @@ function printHTML(){
   const ru=RULES.filter(r=>r.on).map(r=>{const sc=SCENES.find(s=>s.id===r.scene);return sc?`<li><b>${trigTxt(r)}:</b> ${esc(sc.name)} — ${esc(sceneText(sc))}</li>`:''}).join('');
   return `<div class='noprint'>${back('vscenes','Cenas')}<p class='note'>Para imprimir, use o menu do navegador (Imprimir) ou tire uma captura da tela.</p></div><h2 class='ptitle'>Frases da casa</h2>${scn}<h2 class='ptitle'>O que a casa faz sozinha</h2><ul class='plist'>${ru||'<li>Nada por enquanto</li>'}</ul>`;
 }
+/* ---------- nomes e Alexa ---------- */
+/* Dispositivos que a Alexa pode chamar pelo nome (o que existe na casa e não é o interfone). */
+function nameRows(){
+  const all=[];GROUPS.forEach(g=>{if(g.planned||g.call)return;g.items.forEach(it=>all.push({g,it,ref:Logic.refOf(g,it)}))});
+  return all.map(r=>Object.assign(r,{tips:Logic.nameTips(r.it.n,all.filter(o=>o!==r).map(o=>o.it.n))}));
+}
+const tipsHTML=t=>t.length?t.map(x=>`<span class='tip'>${esc(x)}</span>`).join(''):`<span class='tip ok'>Bom nome para a Alexa</span>`;
+function namesHTML(){
+  const conn=window.Bridge&&Bridge.status()==='on';
+  const rows=nameRows(),by={};rows.forEach(r=>{(by[r.g.id]=by[r.g.id]||[]).push(r)});
+  const dev=Object.keys(by).map(gid=>{const g=GROUPS.find(x=>x.id===gid);return `<p class='note sect'>${esc(g.name)}</p>`+by[gid].map(r=>{const linked=conn&&Bridge.entityOf(r.ref);
+    return `<div class='item'><div class='row' style='align-items:flex-end'><label class='fld' style='flex:1 1 220px'>${r.it.n!==r.it.n0?'Nome (original: '+esc(r.it.n0)+')':'Nome'}<input type='text' maxlength='40' style='width:100%' value='${esc(r.it.n)}' data-a='dname' data-ref='${r.ref}'></label><div class='ctl'>${r.it.n!==r.it.n0?`<button class='btn small' data-a='dreset' data-ref='${r.ref}'>Voltar ao original</button>`:''}<button class='btn small' data-a='haname' data-ref='${r.ref}' ${linked?'':'disabled'} title='${linked?'Muda o nome no Home Assistant':'Precisa estar conectado e com vínculo'}'>Mandar para o Home Assistant</button></div></div><div class='tips'>${tipsHTML(r.tips)}</div></div>`}).join('')}).join('');
+  const rooms=FLOORS.map((f,i)=>`<div class='item'><div class='row'><label class='fld' style='flex:1 1 220px'>${ROOMN[i]?'Cômodo (original: '+esc(FLOOR0[i])+')':'Cômodo'}<input type='text' maxlength='30' style='width:100%' value='${esc(f[0])}' data-a='rname' data-i='${i}'></label></div></div>`).join('');
+  return `<div class='item'><div class='row' style='flex-direction:column;align-items:stretch;gap:8px'><b>Como funciona</b><span class='note' style='padding:0'>O nome que você escreve aqui muda na hora no painel, nas cenas e na lista para imprimir. Toque em <b>Mandar para o Home Assistant</b> para o nome valer lá também. Se a Alexa estiver ligada ao Home Assistant (Home Assistant Link, antigo Cloud), diga depois “Alexa, descubra dispositivos”. Se a Alexa ainda usa a skill do Smart Life, ela escuta o nome do app Smart Life: mude lá com o mesmo nome.</span><span class='note' style='padding:0'>Dica: nomes curtos e diferentes entre si, como “Luz da sala” e “Ar da sala”. Evite dois aparelhos com o mesmo nome.</span>
+    <div class='ctl'><button class='btn small' data-a='hanameall' ${conn?'':'disabled'}>Mandar todos para o Home Assistant</button>${conn?'':`<span class='note' style='padding:0'>Para mandar ao Home Assistant, entre em Conexão.</span>`}</div></div></div>`
+   +dev+`<p class='note sect'>Cômodos da planta</p>`+rooms;
+}
 function renderView(){
   const v=open.v;let ico='play',title='',sub='',html='';
   if(v==='call'){ico='bell';title='Interfone';sub='Allo Plus · portaria';html=callHTML()}
@@ -289,6 +315,8 @@ function renderView(){
   else if(v==='conn'){ico='bolt';title='Conexão';sub='Home Assistant e vínculos dos dispositivos';html=Bridge.html()}
   else if(v==='room'){const f=FLOORS[open.i];ico='bulb';title=f[0];sub=f[4]?f[4]+' m²':'Passagem';html=roomHTML(open.i)}
   else if(v==='print'){ico='list';title='Lista para imprimir';html=printHTML()}
+  else if(v==='names'){ico='mic';title='Nomes e Alexa';sub='Renomeie dispositivos e cômodos';html=namesHTML()}
+  else if(v==='health'){ico='alert';title='Precisam de atenção';sub='Interruptores que se perderam, sem vínculo ou sem resposta';html=Bridge.healthHtml()}
   $('#li').innerHTML=ic(ico);$('#lt').textContent=title;$('#ls').textContent=sub;$('#lb').innerHTML=html;
 }
 function viewAct(a,t){
@@ -317,6 +345,9 @@ function viewAct(a,t){
     case 'spk':spk=!spk;return true;
     case 'sim':call='ring';return true;
     case 'gate':gi('gate')[0].state='Aberto';toast('Portão aberto');return true;
+    case 'dreset':{const f=Logic.findItem(GROUPS,t.dataset.ref);f.it.n=f.it.n0;return true}
+    case 'vhealth':open={v:'health'};return true;
+    case 'vnames':open={v:'names'};return true;
   }
   return false;
 }
@@ -331,6 +362,8 @@ function viewInput(a,t){
     case 'rtrig':{ru.trig=t.value;if(t.value==='time'&&!ru.t){ru.t='07:00';ru.d=ALL.slice()}save();renderLayer();renderTiles();return true}
     case 'rt':ru.t=t.value;save();return true;
     case 'rscene':ru.scene=t.value;save();return true;
+    case 'dname':{const f=Logic.findItem(GROUPS,t.dataset.ref);f.it.n=t.value.trim()||f.it.n0;save();renderTiles();renderScenes();if(VIEW==='plan')renderPlan();const tp=t.closest('.item').querySelector('.tips');if(tp)tp.innerHTML=tipsHTML(nameRows().find(r=>r.ref===t.dataset.ref).tips);return true}
+    case 'rname':{const i=+t.dataset.i,v=t.value.trim();if(v&&v!==FLOOR0[i])ROOMN[i]=v;else delete ROOMN[i];applyRooms();save();if(VIEW==='plan')renderPlan();return true}
     case 'cname':{const c=CAMS[open.cam];c.n=t.value;$('#lt').textContent=c.n||'Câmera';save();renderCams();if(VIEW==='plan')renderPlan();return true}
   }
   return false;

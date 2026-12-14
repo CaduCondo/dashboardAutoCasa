@@ -14,6 +14,9 @@ const FLOORS=[
  ['Banho',[487,1278,625,1342],'#8fa6ad',null,'4,39'],['Banho',[487,1352,625,1422],'#8fa6ad',null,'4,39'],['Suíte 1',[436,1430,625,1596],'#7d5f48','lights:suite_1','15,45'],
  ['Garagem',[440,1600,702,1925],'#7d838a','outside:garagem','30,17']
 ];
+/* nomes originais dos cômodos; o nome que o usuário escolheu fica em ROOMN (core.js) */
+const FLOOR0=FLOORS.map(f=>f[0]);
+function applyRooms(){FLOORS.forEach((f,i)=>{f[0]=ROOMN[i]||FLOOR0[i];if(T3&&T3.floors&&T3.floors[i])T3.floors[i].name=f[0]})}
 const FURN=[
  [522,858,600,905,.5,'#ece8df'],[548,1185,620,1260,.5,'#ece8df'],[516,1510,596,1588,.5,'#ece8df'],
  [232,1535,284,1650,.8,'#4a6fa5'],[283,1545,365,1640,.4,'#8a6a4a'],[267,1480,312,1530,.8,'#4a6fa5'],[268,1653,312,1705,.8,'#4a6fa5'],
@@ -36,6 +39,7 @@ const MK=[
  {r:'cam:4',x:450,y:700,c:'cam'},{r:'cam:5',x:170,y:460,c:'cam'},{r:'cam:6',x:400,y:1480,c:'cam'},{r:'cam:7',x:200,y:1250,c:'cam'}
 ];
 let T3=null,WALLH=1.1,ORIG=false,SPIN=false;
+applyRooms();
 const matCache={};
 function mat3(c,o){const k=c+JSON.stringify(o||{});return matCache[k]||(matCache[k]=new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})))}
 function bx(x0,y0,x1,y1,h,c,y,o,shadow){
