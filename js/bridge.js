@@ -5,7 +5,7 @@
   const A = Logic.auth;
   let fileToken = false, refreshing = null, triedRefresh = false, access = '', gen = 0;
   let cfg = loadCfg(), ws = null, seq = 1, pend = {}, states = {}, status = 'off', msg = '', last = null;
-  let inbound = false, soonT = null, retryT = null, retry = 0, showExport = false;
+  let inbound = false, soonT = null, retryT = null, retry = 0, showExport = false, showAll = false, waiters = {};
 
   function loadCfg() {
     const base = window.PAINEL_CONFIG || {};
@@ -25,7 +25,8 @@
   function setStatus(s, m) {
     status = s; msg = m || '';
     const d = document.getElementById('cfgDot'); if (d) d.className = 'dot ' + s;
-    if (typeof open !== 'undefined' && open && open.v === 'conn') renderLayer();
+    if (typeof open !== 'undefined' && open && (open.v === 'conn' || open.v === 'health')) renderLayer();
+    if (typeof renderTiles === 'function' && document.getElementById('tiles')) renderTiles();
   }
 
   /* lista de dispositivos que podem ser vinculados */
@@ -128,7 +129,7 @@
     } else if (m.type === 'result' && pend[m.id]) { pend[m.id](m); delete pend[m.id]; }
     else if (m.type === 'event' && m.event && m.event.event_type === 'state_changed') {
       const d = m.event.data;
-      if (d.new_state) { states[d.entity_id] = d.new_state; onEntity(d.entity_id); }
+      if (d.new_state) { states[d.entity_id] = d.new_state; onEntity(d.entity_id); (waiters[d.entity_id] || []).splice(0).forEach(f => f(d.new_state)); }
     }
   }
   function disconnect() {
@@ -265,6 +266,12 @@
       case 'hadis': logout(); return true;
       case 'hasug': suggest(); return true;
       case 'haexp': showExport = !showExport; return true;
+      case 'haall': showAll = !showAll; return true;
+      case 'hause': cfg.map[t.dataset.ref] = t.dataset.ent; persist(); if (states[t.dataset.ent]) { applyEntity(t.dataset.ent); repaint(); } toast(nameOf(t.dataset.ref) + ' agora usa ' + t.dataset.ent); return true;
+      case 'hatest': testRef(t.dataset.ref); return true;
+      case 'hareload': reloadRef(t.dataset.ref); return true;
+      case 'haname': renameRefs([t.dataset.ref]); return true;
+      case 'hanameall': renameRefs(Object.keys(cfg.map)); return true;
       case 'hacopy': {
         const el = document.getElementById(t.dataset.id); el.select();
         (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject()).then(() => toast('Copiado'), () => { try { document.execCommand('copy'); toast('Copiado'); } catch (e) { toast('Selecione o texto e copie'); } });
@@ -281,6 +288,80 @@
     if (status === 'on' && v && states[v]) { applyEntity(v); repaint(); }
     return true;
   }
+  /* tela "Precisam de atenção": interruptores que se perderam */
+  const health = () => Logic.health(refs().filter(r => r.k !== 'cam'), cfg.map, status === 'on' ? states : null);
+  const problems = () => health().filter(r => r.problem);
+  const nameOf = ref => { const r = refs().find(x => x.ref === ref); return r ? r.name : ref; };
+  /** espera a entidade mudar de estado (ou desiste depois de ms) */
+  function waitChange(eid, ms) {
+    return new Promise(res => {
+      const f = st => { clearTimeout(t); res(st); };
+      const t = setTimeout(() => { waiters[eid] = (waiters[eid] || []).filter(x => x !== f); res(null); }, ms);
+      (waiters[eid] = waiters[eid] || []).push(f);
+    });
+  }
+  /** Testar: inverte o interruptor, vê se o Home Assistant confirma e volta como estava. */
+  function testRef(ref) {
+    const eid = cfg.map[ref], name = nameOf(ref);
+    if (!eid || status !== 'on') return;
+    toast('Testando ' + name + '…');
+    const w = waitChange(eid, 6000);
+    send({ type: 'call_service', domain: 'homeassistant', service: 'toggle', service_data: {}, target: { entity_id: eid } }).then(r => {
+      if (r && r.success === false) { toast('O Home Assistant recusou o teste: ' + ((r.error && r.error.message) || 'erro')); return; }
+      w.then(st => {
+        if (!st || st.state === 'unavailable' || st.state === 'unknown') { toast(name + ' não respondeu. Veja as dicas no fim desta tela.'); return; }
+        toast(name + ' respondeu. Voltando como estava…');
+        setTimeout(() => send({ type: 'call_service', domain: 'homeassistant', service: 'toggle', service_data: {}, target: { entity_id: eid } }), 1500);
+      });
+    });
+  }
+  /** Recarregar a integração (Tuya, Sonoff...) da entidade: costuma trazer de volta o que ficou indisponível. */
+  function reloadRef(ref) {
+    const eid = cfg.map[ref];
+    if (!eid || status !== 'on') return;
+    toast('Recarregando a integração de ' + nameOf(ref) + '…');
+    send({ type: 'call_service', domain: 'homeassistant', service: 'reload_config_entry', service_data: {}, target: { entity_id: eid } }).then(r => {
+      toast(r && r.success === false ? 'Não deu para recarregar: ' + ((r.error && r.error.message) || 'erro') : 'Integração recarregada. Aguarde alguns segundos e teste.');
+    });
+  }
+  /** Muda o nome da entidade no Home Assistant; a Alexa usa esse nome. */
+  const WHY = {
+    not_found: 'essa entidade não tem id único no Home Assistant. Mude o nome lá, na própria integração.',
+    unauthorized: 'seu usuário do Home Assistant não é administrador.'
+  };
+  function renameRefs(list) {
+    const todo = list.map(ref => ({ ref, eid: cfg.map[ref], it: itemOf(ref) })).filter(x => x.eid && x.it && x.it.n);
+    if (status !== 'on' || !todo.length) { toast('Nada para mandar: conecte e vincule os dispositivos primeiro.'); return Promise.resolve(); }
+    return Promise.all(todo.map(x => send({ type: 'config/entity_registry/update', entity_id: x.eid, name: x.it.n }).then(r => ({ x, r })))).then(res => {
+      const bad = res.filter(o => !o.r || o.r.success === false);
+      if (!bad.length) { toast(todo.length === 1 ? 'Nome mandado. Diga: “Alexa, descubra dispositivos”.' : todo.length + ' nomes mandados. Diga: “Alexa, descubra dispositivos”.'); return; }
+      const e = bad[0].r && bad[0].r.error, why = (e && WHY[e.code]) || (e && e.message) || 'erro';
+      toast((bad.length === 1 ? nameOf(bad[0].x.ref) : bad.length + ' nomes') + ' não mudou: ' + why);
+    });
+  }
+  function healthHtml() {
+    const list = health(), bad = list.filter(r => r.problem), show = showAll ? list : bad;
+    const conn = status === 'on';
+    const head = `<div class='item'><div class='row'><div class='info'><b>${bad.length ? bad.length + ' de ' + list.length + ' precisam de atenção' : 'Tudo respondendo'}</b><span>${conn ? 'Situação ao vivo do Home Assistant' : 'Sem conexão com o Home Assistant: aparecem só os que estão sem vínculo. Entre em Conexão para ver quem está indisponível.'}</span></div><div class='ctl'><button class='btn small' data-a='haall'>${showAll ? 'Só os com problema' : 'Ver todos'}</button></div></div></div>`;
+    const dls = Object.keys(Logic.DOMAINS).map(k => `<datalist id='dl-${k}'>${Object.keys(states).filter(e => Logic.DOMAINS[k].includes(Logic.domainOf(e))).sort().map(e => `<option value='${esc(e)}'>`).join('')}</datalist>`).join('');
+    const rows = show.map(r => {
+      const s = conn && r.entity ? states[r.entity] : null;
+      const pill = r.problem ? `<span class='pill bad'>${esc(Logic.PROBLEM_TXT[r.problem])}</span>` : `<span class='pill okp'>${s ? esc(s.state === 'on' ? 'Ligado' : s.state === 'off' ? 'Desligado' : s.state) : 'Vinculado'}</span>`;
+      const sug = conn && r.problem ? Logic.matchEntities(r, states, { onlyWorking: true, exclude: r.entity }) : [];
+      const sugH = sug.length ? `<div class='ctl' style='flex-wrap:wrap'><span class='note' style='padding:0'>Parecidas que estão funcionando:</span>${sug.map(m => `<button class='btn small' data-a='hause' data-ref='${r.ref}' data-ent='${esc(m.entity)}'>Usar ${esc(m.name)}</button>`).join('')}</div>` : '';
+      const can = conn && r.entity && r.problem !== 'missing';
+      return `<div class='item' data-health='${r.ref}'><div class='row'><div class='info'><b>${esc(r.name)}</b><span>${esc(r.group)}${r.entity ? ' · ' + esc(r.entity) : ''}</span></div>${pill}</div>
+        <div class='row' style='align-items:flex-end'><label class='fld' style='flex:1 1 220px'>Trocar a entidade<input list='dl-${r.k}' data-a='hamap' data-ref='${r.ref}' value='${esc(r.entity)}' placeholder='${(Logic.DOMAINS[r.k] || ['entidade'])[0]}.exemplo' style='width:100%'></label>
+        <div class='ctl'>${r.k === 'toggle' ? `<button class='btn small' data-a='hatest' data-ref='${r.ref}' ${can ? '' : 'disabled'}>Testar</button>` : ''}<button class='btn small' data-a='hareload' data-ref='${r.ref}' ${can ? '' : 'disabled'}>Recarregar integração</button></div></div>${sugH}</div>`;
+    }).join('');
+    const tips = `<div class='item'><div class='row' style='flex-direction:column;align-items:stretch;gap:6px'><b>Se o interruptor continuar sem responder</b>
+      <span class='note' style='padding:0'>1. Toque em Recarregar integração e depois em Testar.</span>
+      <span class='note' style='padding:0'>2. Abra o app Smart Life (ou eWeLink) e veja se ele aparece offline. Se aparecer, desligue o disjuntor dele por 10 segundos e ligue de novo.</span>
+      <span class='note' style='padding:0'>3. Se precisou parear de novo no app, ele volta no Home Assistant com outro nome: escolha a entidade nova em Trocar a entidade (ou toque numa das sugestões).</span>
+      <span class='note' style='padding:0'>4. Paralelos virtuais (dois interruptores para a mesma luz) são ligados no app Smart Life. Aqui vincule a luz ao interruptor principal; se o principal se perder, refaça o paralelo no app e teste de novo.</span></div></div>`;
+    return head + dls + (rows || `<p class='note'>Nenhum dispositivo com problema agora.</p>`) + tips;
+  }
+
   function start() {
     finishLogin().then(() => {
       if (!enabled()) return;
@@ -289,5 +370,5 @@
     });
   }
 
-  window.Bridge = { start, afterRefresh, soon, camSrc, html, viewAct, viewInput, enabled, status: () => status, _state: () => ({ cfg, states }) };
+  window.Bridge = { start, afterRefresh, soon, camSrc, html, healthHtml, problems, entityOf: ref => cfg.map[ref] || '', viewAct, viewInput, enabled, status: () => status, _state: () => ({ cfg, states }) };
 })();
