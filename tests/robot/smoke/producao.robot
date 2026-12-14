@@ -17,7 +17,7 @@ ${CHROMIUM}           %{CHROMIUM_PATH=}
 
 *** Test Cases ***
 Cenário: O painel de produção abre com os blocos, as câmeras e sem erros
-    Então vejo 15 blocos de dispositivos
+    Então vejo 17 blocos de dispositivos
     E vejo 8 câmeras
     E a página não tem erros de script
 

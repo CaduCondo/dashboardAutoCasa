@@ -68,8 +68,19 @@ function startMockHA(initial) {
       } else if (m.type === 'get_states') ws.send(JSON.stringify({ id: m.id, type: 'result', success: true, result: Object.values(states) }));
       else if (m.type === 'subscribe_events') ws.send(JSON.stringify({ id: m.id, type: 'result', success: true, result: null }));
       else if (m.type === 'call_service') {
-        calls.push({ domain: m.domain, service: m.service, data: m.service_data || {}, entity: m.target && m.target.entity_id });
+        const eid = m.target && m.target.entity_id;
+        calls.push({ domain: m.domain, service: m.service, data: m.service_data || {}, entity: eid });
         ws.send(JSON.stringify({ id: m.id, type: 'result', success: true, result: {} }));
+        // o "Testar" do painel inverte o interruptor e espera a confirmação; indisponível não responde
+        const st = states[eid];
+        if (m.service === 'toggle' && st && (st.state === 'on' || st.state === 'off')) setTimeout(() => setState(eid, st.state === 'on' ? 'off' : 'on'), 50);
+      } else if (m.type === 'config/entity_registry/update') {
+        // como no Home Assistant: entidade sem id único não está no registro
+        const st = states[m.entity_id];
+        if (!st || (st.attributes && st.attributes.sem_id_unico)) return ws.send(JSON.stringify({ id: m.id, type: 'result', success: false, error: { code: 'not_found', message: 'Entity not found' } }));
+        calls.push({ domain: 'config', service: 'entity_registry/update', data: { name: m.name }, entity: m.entity_id });
+        ws.send(JSON.stringify({ id: m.id, type: 'result', success: true, result: { entity_entry: { entity_id: m.entity_id, name: m.name } } }));
+        setState(m.entity_id, st.state, { friendly_name: m.name });
       }
     });
   });

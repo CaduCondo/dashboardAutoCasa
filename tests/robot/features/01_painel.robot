@@ -12,7 +12,7 @@ Force Tags        painel    demo
 *** Test Cases ***
 Cenário: O painel abre com todos os blocos, câmeras e cenas
     Dado que abri o painel
-    Então vejo 15 blocos de dispositivos
+    Então vejo 17 blocos de dispositivos
     E vejo 8 câmeras
     E vejo as cenas no rodapé
     E vejo a chamada de demonstração
