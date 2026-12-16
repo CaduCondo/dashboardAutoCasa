@@ -75,6 +75,9 @@ Esperar O Bloco Mostrar
 Que abri o painel
     Get Element Count    css=.tile    >    0
 
+Que abri o painel em modo demonstração
+    Abrir Painel Em Modo Demonstração
+
 Que abri a planta 3D
     Go To    ${BASE}/index.html\#planta
     Wait For Elements State    css=\#stage canvas    visible    timeout=15s
@@ -506,3 +509,58 @@ Vejo o botão Entrar com o Home Assistant
 
 A tela Conexão diz "${texto}"
     Wait For Elements State    css=\#lb >> text=${texto}    visible    timeout=10s
+
+# ---------- precisam de atenção (issue 47) ----------
+Abro a tela Precisam de atenção
+    Click    css=.tile .open[data-view="health"]
+
+Peço para ver todos os dispositivos
+    Click    css=[data-a="haall"]
+
+O bloco de atenção mostra ${n}
+    Wait For Condition    Text    css=.tile .open[data-view="health"] .big    ==    ${n}    timeout=5s
+
+Vejo ${ref} como "${texto}"
+    Wait For Condition    Text    css=[data-health="${ref}"]    *=    ${texto}    timeout=5s
+
+Não vejo ${ref} na lista de atenção
+    Get Element Count    css=[data-health="${ref}"]    ==    0
+
+Uso a sugestão ${entidade} para ${ref}
+    Click    css=[data-a="hause"][data-ref="${ref}"][data-ent="${entidade}"]
+
+Toco em Testar ${ref}
+    Click    css=[data-a="hatest"][data-ref="${ref}"]
+
+Toco em Recarregar integração ${ref}
+    Click    css=[data-a="hareload"][data-ref="${ref}"]
+
+A entidade guardada de ${ref} é ${entidade}
+    ${cfg}=    LocalStorage Get Item    casa.ha
+    ${map}=    Evaluate    json.loads($cfg)['map']    json
+    Should Be Equal    ${map}[${ref}]    ${entidade}
+
+Vejo o aviso "${texto}"
+    Wait For Condition    Text    id=toast    *=    ${texto}    timeout=8s
+
+# ---------- nomes e Alexa (issues 19 e 48) ----------
+Abro a tela Nomes e Alexa
+    Click    css=.tile .open[data-view="names"]
+
+Renomeio ${ref} para "${nome}"
+    Fill Text    css=input[data-a="dname"][data-ref="${ref}"]    ${nome}
+
+Renomeio o cômodo ${n:\d+} para "${nome}"
+    Fill Text    css=input[data-a="rname"][data-i="${n}"]    ${nome}
+
+A dica do nome ${ref} diz "${texto}"
+    Get Text    css=.item:has(input[data-ref="${ref}"]) .tips    *=    ${texto}
+
+O nome do cômodo ${n:\d+} é "${nome}"
+    Get Property    css=input[data-a="rname"][data-i="${n}"]    value    ==    ${nome}
+
+Mando o nome de ${ref} para a Alexa
+    Click    css=[data-a="haname"][data-ref="${ref}"]
+
+Mando todos os nomes para a Alexa
+    Click    css=[data-a="hanameall"]

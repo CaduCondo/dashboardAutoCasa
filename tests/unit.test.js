@@ -210,3 +210,40 @@ test('auth: corpo do formulário e endereço padrão quando hospedado no Home As
   assert.equal(L.auth.defaultHaUrl({ pathname: '/local/painel/index.html', origin: 'http://ha:8123' }), 'http://ha:8123');
   assert.equal(L.auth.defaultHaUrl({ pathname: '/index.html', origin: 'http://127.0.0.1:8080' }), '');
 });
+
+/* ---------- nomes para a Alexa e dispositivos com problema (issues 19, 47 e 48) ---------- */
+test('nameTips: nome curto e único está bom', () => {
+  assert.deepEqual(L.nameTips('Luz da sala', ['Ar da sala']), []);
+});
+test('nameTips: repetido (sem ligar para acento e maiúscula), símbolo, comprido e palavra de ativação', () => {
+  assert.match(L.nameTips('Suíte 1', ['suite 1']).join(), /Já existe/);
+  assert.match(L.nameTips('Suíte 1 · porta', []).join(), /símbolos/);
+  assert.match(L.nameTips('Luz da mesa grande da sala de jantar', []).join(), /comprido/);
+  assert.match(L.nameTips('Luz da Alexa', []).join(), /ativação/);
+  assert.deepEqual(L.nameTips('  ', []), ['Coloque um nome.']);
+});
+test('health: sem vínculo, entidade sumida, indisponível e funcionando', () => {
+  const refs = [{ ref: 'a:1', k: 'toggle' }, { ref: 'a:2', k: 'toggle' }, { ref: 'a:3', k: 'toggle' }, { ref: 'a:4', k: 'toggle' }];
+  const map = { 'a:2': 'light.sumiu', 'a:3': 'light.off', 'a:4': 'light.ok' };
+  const st = { 'light.off': { state: 'unavailable' }, 'light.ok': { state: 'on' } };
+  assert.deepEqual(L.health(refs, map, st).map(r => r.problem), ['unlinked', 'missing', 'unavailable', null]);
+  // sem conexão só dá para saber quem está sem vínculo
+  assert.deepEqual(L.health(refs, map, null).map(r => r.problem), ['unlinked', null, null, null]);
+});
+test('matchEntities: sugere as parecidas que funcionam, do mesmo tipo', () => {
+  const st = {
+    'light.cozinha': { entity_id: 'light.cozinha', state: 'unavailable' },
+    'light.cozinha_2': { entity_id: 'light.cozinha_2', state: 'off', attributes: { friendly_name: 'Cozinha 2' } },
+    'climate.cozinha': { entity_id: 'climate.cozinha', state: 'off' },
+    'switch.sala': { entity_id: 'switch.sala', state: 'on' }
+  };
+  const m = L.matchEntities({ name: 'Luz Cozinha', k: 'toggle', group: 'Luzes internas' }, st, { onlyWorking: true });
+  assert.deepEqual(m.map(x => x.entity), ['light.cozinha_2']);
+  assert.equal(m[0].name, 'Cozinha 2');
+  assert.equal(L.matchEntities({ name: 'Luz Cozinha', k: 'toggle' }, st, { onlyWorking: true, exclude: 'light.cozinha_2' }).length, 0);
+});
+test('health: botão "unknown" é normal (nunca foi apertado), luz "unknown" não', () => {
+  const refs = [{ ref: 'p:1', k: 'feeder' }, { ref: 'a:1', k: 'toggle' }];
+  const st = { 'button.racao': { state: 'unknown' }, 'light.x': { state: 'unknown' } };
+  assert.deepEqual(L.health(refs, { 'p:1': 'button.racao', 'a:1': 'light.x' }, st).map(r => r.problem), [null, 'unknown']);
+});

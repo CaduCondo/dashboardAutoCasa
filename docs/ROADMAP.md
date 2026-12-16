@@ -45,7 +45,9 @@ Depende do Home Assistant com o Tuya já conectado (feito na máquina virtual).
 | #1 | Assistente de canais (nomear e classificar cada botão) | pronto para fazer |
 | #12 | Gerar token e conectar o painel | pronto para fazer |
 | #11 | Hospedar o painel no Home Assistant | pronto para fazer |
-| #19 | Nomes editáveis para todos os dispositivos | backlog |
+| #19 | Nomes editáveis para todos os dispositivos e cômodos | em andamento |
+| #47 | Recuperar interruptores que se perdem (tela Precisam de atenção) | em andamento |
+| #48 | Nomes para a Alexa: mandar o nome ao Home Assistant | em andamento |
 | #18 | Revisar portas e janelas da planta | pronto para fazer |
 
 Saída da fase: acender uma luz da casa pelo painel real, no tablet.
