@@ -53,6 +53,12 @@ As frases ficam em `tests/robot/resources/painel.resource`. Crie uma frase nova 
 
 Um teste de fumaça (somente leitura) aponta para o painel real, na rede da casa: `BASE_URL=http://ENDERECO-DO-HOME-ASSISTANT/local/painel npm run test:fumaca` (na casa: `http://homeassistant.local`, sem `:8123`). Veja [PRODUCAO.md](PRODUCAO.md).
 
+## Exportação para o Home Assistant (YAML)
+
+`tests/ha-export.test.js` (roda no `npm run test:unit`) lê `scripts.yaml` e `automations.yaml` com um leitor de YAML de verdade e confere o que o Home Assistant exige: scripts com `alias`, `mode` e `sequence`; automações com `id` único, `trigger` e `action`; horários `HH:MM:SS`; dias da semana válidos; serviços no formato `dominio.servico`. Isso cobre o primeiro critério da issue #13 sem precisar da casa.
+
+Conferência na casa (feita pelo CaDu, uma vez, sem mexer em aparelho real): em *Ferramentas do desenvolvedor > YAML*, use **Verificar configuração** com os dois arquivos colados e recarregue scripts e automações. Para provar o disparo, exporte uma cena que só liga o `input_boolean` "CI Teste Painel ..." com horário daqui a 2 minutos, confira que ele ligou e apague a cena e a automação depois.
+
 ## Regras
 
 - Todo Pull Request com mudança no painel traz ou atualiza cenários.
