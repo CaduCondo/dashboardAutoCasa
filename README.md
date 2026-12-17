@@ -2,6 +2,21 @@
 
 Painel único para a casa: câmeras (Intelbras e Tapo), interfone, luzes, persianas, piscina (com aquecimento), irrigação, ar-condicionado (Daikin e outra marca), TVs (LG e TCL), alimentador de pet e aspirador (Tuya), portão, cenas com frases de voz, regras automáticas, horários e **planta 3D** montada a partir da planta da casa.
 
+> 🔗 **[Ver a demonstração](https://caducondo.github.io/dashboardAutoCasa/)**: tudo simulado no navegador, sem precisar de casa conectada.
+
+<p align="center"><img src="docs/img/painel.png" width="760" alt="Painel da Casa com câmeras, interfone, luzes, persianas, piscina, ar-condicionado, TVs e cenas"></p>
+
+```mermaid
+flowchart LR
+  T[Tablet na parede<br>Painel da Casa] <-- WebSocket --> HA[Home Assistant]
+  HA --> C[Câmeras e interfone]
+  HA --> L[Luzes, persianas e portão]
+  HA --> P[Piscina e irrigação]
+  HA --> AR[Ar-condicionado e TVs]
+  HA --> R[Alimentador e aspirador]
+  M[Home Assistant falso<br>nos testes] -. substitui .-> HA
+```
+
 Funciona de dois jeitos:
 
 | Modo | Quando | O que acontece |
