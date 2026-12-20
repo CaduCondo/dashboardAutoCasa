@@ -303,5 +303,63 @@
     return { scriptsYaml: toYaml(scripts), automationsYaml: toYaml(automations), warnings };
   }
 
-  return { opRect, opHoriz, subRect, snapToWall, DOMAINS, FIELDS, domainOf, serviceFor, applyState, camUrl, toYaml, slug, exportHA, actionCalls, refOf, findItem, checkIds, upgradeRef, migrateRefs, auth };
+  /* ---------- nomes e saúde dos dispositivos ---------- */
+  const simple = s => slug(s).replace(/_/g, ' ');
+  /**
+   * Dicas para um nome que a Alexa entenda bem. others = os outros nomes em uso.
+   * Devolve uma lista de avisos (vazia quando o nome está bom).
+   */
+  function nameTips(name, others) {
+    const n = String(name || '').trim(), out = [];
+    if (!n) return ['Coloque um nome.'];
+    const words = n.split(/\s+/).length;
+    if (words > 4 || n.length > 28) out.push('Nome comprido: a Alexa acerta mais com 2 ou 3 palavras.');
+    if (/[^\p{L}\p{N}\s]/u.test(n)) out.push('Evite símbolos (· / - ( )): a Alexa não fala símbolos.');
+    if (/\b(alexa|echo|amazon|computador)\b/i.test(simple(n))) out.push('Não use "Alexa", "Echo", "Amazon" ou "Computador": são palavras de ativação.');
+    const me = simple(n);
+    if ((others || []).some(o => simple(o) === me)) out.push('Já existe outro dispositivo com esse nome: a Alexa não vai saber qual é.');
+    return out;
+  }
+  const BROKEN = { unavailable: 'Indisponível', unknown: 'Sem resposta' };
+  const STATELESS = ['button', 'input_button', 'script', 'scene', 'event'];
+  /**
+   * Situação de cada dispositivo vinculável.
+   * refs = [{ref, name, k, group}], map = {ref: entity_id}, states = {entity_id: estado} ou null (sem conexão).
+   * problem: 'unlinked' (sem vínculo), 'missing' (entidade não existe mais), 'unavailable', 'unknown' ou null.
+   */
+  function health(refs, map, states) {
+    return refs.map(r => {
+      const ent = map[r.ref];
+      let problem = null;
+      if (!ent) problem = 'unlinked';
+      else if (states) {
+        const s = states[ent];
+        if (!s) problem = 'missing';
+        // botões e scripts ficam "unknown" até o primeiro uso: isso é normal
+        else if (s.state === 'unavailable' || (s.state === 'unknown' && !STATELESS.includes(domainOf(ent)))) problem = s.state;
+      }
+      return Object.assign({}, r, { entity: ent || '', problem });
+    });
+  }
+  const PROBLEM_TXT = { unlinked: 'Sem vínculo', missing: 'A entidade não existe mais no Home Assistant', unavailable: 'Indisponível no Home Assistant', unknown: 'Sem resposta do Home Assistant' };
+  const stopWords = ['luz', 'luzes', 'das', 'dos', 'casa', 'interruptor', 'switch', 'light', 'internas'];
+  const tokens = s => slug(s).split('_').filter(t => t.length > 2 && !stopWords.includes(t));
+  /**
+   * Entidades que combinam com um dispositivo, das mais parecidas para as menos.
+   * Entidades indisponíveis ficam de fora quando onlyWorking = true.
+   */
+  function matchEntities(dev, states, opts) {
+    const o = opts || {}, doms = DOMAINS[dev.k] || [], want = tokens(dev.name + ' ' + (dev.group || ''));
+    return Object.values(states || {})
+      .filter(e => doms.includes(domainOf(e.entity_id)) && !(o.onlyWorking && (BROKEN[e.state] || !e.state)))
+      .map(e => {
+        const et = tokens(e.entity_id.split('.')[1] + ' ' + ((e.attributes && e.attributes.friendly_name) || ''));
+        return { entity: e.entity_id, name: (e.attributes && e.attributes.friendly_name) || e.entity_id, state: e.state, score: want.filter(t => et.includes(t)).length };
+      })
+      .filter(m => m.score > 0 && m.entity !== o.exclude)
+      .sort((a, b) => b.score - a.score || a.entity.localeCompare(b.entity))
+      .slice(0, o.limit || 3);
+  }
+
+  return { opRect, opHoriz, subRect, snapToWall, DOMAINS, FIELDS, domainOf, serviceFor, applyState, camUrl, toYaml, slug, exportHA, actionCalls, refOf, findItem, checkIds, upgradeRef, migrateRefs, auth, nameTips, health, PROBLEM_TXT, matchEntities };
 });

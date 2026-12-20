@@ -21,7 +21,10 @@ const INICIAL = {
   'switch.irrigacao_frente': { state: 'off' },
   'vacuum.aspirador': { state: 'docked', attributes: { battery_level: 71 } },
   'button.racao': { state: 'unknown' },
-  'camera.portao': { state: 'idle', attributes: { entity_picture: '/api/camera_proxy/camera.portao?token=abc' } }
+  'camera.portao': { state: 'idle', attributes: { entity_picture: '/api/camera_proxy/camera.portao?token=abc' } },
+  // interruptor da cozinha pareado de novo: volta com outro nome (sugestão na tela "Precisam de atenção")
+  'light.cozinha_2': { state: 'off', attributes: { friendly_name: 'Cozinha 2' } },
+  'switch.sem_registro': { state: 'off', attributes: { sem_id_unico: true } }
 };
 
 startMockHA(INICIAL).then(ha => {
