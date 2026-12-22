@@ -21,11 +21,12 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - name: Testes de lógica
-        run: >
-          node --test
-          --test-reporter=spec --test-reporter-destination=stdout
-          --test-reporter=junit --test-reporter-destination=results/unit.xml
-          tests/unit.test.js tests/backlog.test.js tests/kanban.test.js tests/quadro.test.js tests/ha-export.test.js tests/ci_relatorio.test.js
+        run: |
+          mkdir -p results
+          node --test \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=junit --test-reporter-destination=results/unit.xml \
+            tests/unit.test.js tests/backlog.test.js tests/kanban.test.js tests/quadro.test.js tests/ha-export.test.js tests/ci_relatorio.test.js
       - name: Guardar o resultado da lógica
         if: always()
         uses: actions/upload-artifact@v4
