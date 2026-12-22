@@ -20,7 +20,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-      - run: npm run test:unit
+      - name: Testes de lógica
+        run: >
+          node --test
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=junit --test-reporter-destination=results/unit.xml
+          tests/unit.test.js tests/backlog.test.js tests/kanban.test.js tests/quadro.test.js tests/ha-export.test.js tests/ci_relatorio.test.js
+      - name: Guardar o resultado da lógica
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultado-logica
+          path: results/unit.xml
+          retention-days: 14
+          if-no-files-found: ignore
 
   bdd:
     name: Cenários BDD (Robot Framework)
@@ -49,3 +62,66 @@ jobs:
           name: relatorio-robot
           path: results/robot
           retention-days: 14
+
+  relatorio:
+    name: Relatório e histórico de tempos
+    needs: [logica, bdd]
+    if: always() && needs.logica.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: resultado-logica
+          path: results
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: relatorio-robot
+          path: results/robot
+        continue-on-error: true
+      - name: Trazer o histórico (branch ci-historico)
+        run: |
+          if git ls-remote --exit-code --heads origin ci-historico >/dev/null 2>&1; then
+            git fetch --depth=1 origin ci-historico
+            git show FETCH_HEAD:historico.json > historico.json || echo '[]' > historico.json
+          else
+            echo '[]' > historico.json
+          fi
+      - name: Gerar o relatório
+        id: rel
+        run: |
+          registrar=""
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then registrar="--registrar"; fi
+          node tools/ci_relatorio.js --robot results/robot/output.xml --junit results/unit.xml \
+            --historico historico.json --saida results/relatorio $registrar
+        continue-on-error: true
+      - name: Guardar o relatório
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-ci
+          path: results/relatorio.md
+          retention-days: 30
+          if-no-files-found: ignore
+      - name: Gravar o histórico na branch ci-historico (só na main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          d=$(mktemp -d)
+          cp historico.json "$d/historico.json"
+          cp results/relatorio.md "$d/ultimo-relatorio.md" 2>/dev/null || true
+          git checkout --orphan ci-historico-tmp
+          git rm -rf -q . 
+          cp "$d"/* .
+          git add historico.json ultimo-relatorio.md
+          git commit -q -m "ci: histórico da execução $GITHUB_RUN_ID"
+          git push --force origin HEAD:ci-historico
+      - name: Falhar se algum teste falhou
+        if: needs.logica.result == 'failure' || needs.bdd.result == 'failure'
+        run: exit 1
