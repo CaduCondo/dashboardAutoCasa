@@ -1,0 +1,23 @@
+{
+  "padrao": "localhost",
+  "ambientes": {
+    "prod": {
+      "descricao": "Painel que a casa usa (tablet). Pasta config/www/painel do Home Assistant.",
+      "ha": "http://192.168.68.65",
+      "painel": "http://192.168.68.65/local/painel",
+      "publicar": "config/www/painel"
+    },
+    "develop": {
+      "descricao": "Cópia de teste no mesmo Home Assistant, para ver antes de ir para prod. Pasta config/www/painel-dev.",
+      "ha": "http://192.168.68.65",
+      "painel": "http://192.168.68.65/local/painel-dev",
+      "publicar": "config/www/painel-dev"
+    },
+    "localhost": {
+      "descricao": "Seu notebook, servidor do repositório (npm start). Conversa com o Home Assistant da casa.",
+      "ha": "http://192.168.68.65",
+      "painel": "http://127.0.0.1:8080",
+      "publicar": null
+    }
+  }
+}
