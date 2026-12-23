@@ -1,0 +1,938 @@
+[
+ {
+  "data": "2026-12-22 16:33 UTC",
+  "commit": "081f0b142a55e2ad5a8d52640fdf6e83f7c894ca",
+  "branch": "main",
+  "run": "51110019355",
+  "passou": true,
+  "total": 114,
+  "falhas": 0,
+  "seg": 100,
+  "itens": {
+   "robot|Features › 01 Painel|Cenário: O painel abre com todos os blocos, câmeras e cenas": {
+    "ok": true,
+    "seg": 0.363
+   },
+   "robot|Features › 01 Painel|Cenário: Ligar uma luz atualiza o cartão": {
+    "ok": true,
+    "seg": 0.952
+   },
+   "robot|Features › 01 Painel|Cenário: Desligar tudo apaga as luzes": {
+    "ok": true,
+    "seg": 1.897
+   },
+   "robot|Features › 01 Painel|Cenário: A cena Boa noite apaga luzes e fecha persianas": {
+    "ok": true,
+    "seg": 1.239
+   },
+   "robot|Features › 01 Painel|Cenário: O nome da câmera editado continua depois de recarregar": {
+    "ok": true,
+    "seg": 1.587
+   },
+   "robot|Features › 01 Painel|Cenário: O interfone mostra a chamada, atende, conta o tempo e encerra": {
+    "ok": true,
+    "seg": 1.849
+   },
+   "robot|Features › 01 Painel|Cenário: O portão abre e o cartão acompanha": {
+    "ok": true,
+    "seg": 2.01
+   },
+   "robot|Features › 01 Painel|Cenário: Programar o horário da irrigação mostra o resumo": {
+    "ok": true,
+    "seg": 1.412
+   },
+   "robot|Features › 01 Painel|Cenário: Criar uma cena nova com uma ação e executar": {
+    "ok": true,
+    "seg": 1.595
+   },
+   "robot|Features › 01 Painel|Cenário: A lista para imprimir mostra as frases e as regras": {
+    "ok": true,
+    "seg": 1.563
+   },
+   "robot|Features › 01 Painel|Cenário: Criar uma regra nova aumenta a lista de regras": {
+    "ok": true,
+    "seg": 1.054
+   },
+   "robot|Features › 02 Planta|Cenário: A planta 3D desenha a casa e alterna uma luz": {
+    "ok": true,
+    "seg": 4.259
+   },
+   "robot|Features › 02 Planta|Cenário: Adicionar e excluir uma porta no editor do mapa": {
+    "ok": true,
+    "seg": 8.214
+   },
+   "robot|Features › 02 Planta|Cenário: Os botões de vista, de paredes e de planta original funcionam": {
+    "ok": true,
+    "seg": 7.316
+   },
+   "robot|Features › 02 Planta|Cenário: Arrastar um ícone no modo de edição move e guarda a posição": {
+    "ok": true,
+    "seg": 5.915
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Conecta e traz os estados reais sem devolver comandos": {
+    "ok": true,
+    "seg": 0.333
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Ligar uma luz no painel manda o comando certo": {
+    "ok": true,
+    "seg": 0.792
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Vínculos salvos no formato antigo continuam valendo": {
+    "ok": true,
+    "seg": 1.523
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Mudança feita no Home Assistant aparece no painel": {
+    "ok": true,
+    "seg": 1.578
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Token inválido mostra erro e não derruba o painel": {
+    "ok": true,
+    "seg": 1.435
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Luz sem vínculo não envia nada ao Home Assistant": {
+    "ok": true,
+    "seg": 1.559
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Ar-condicionado, persiana, TV e portão geram os serviços corretos": {
+    "ok": true,
+    "seg": 4.243
+   },
+   "robot|Features › 03 Home Assistant|Cenário: A cena Boa noite apaga no Home Assistant as luzes e a TV vinculadas": {
+    "ok": true,
+    "seg": 0.818
+   },
+   "robot|Features › 03 Home Assistant|Cenário: O alimentador e o aspirador enviam botão e início de limpeza": {
+    "ok": true,
+    "seg": 1.483
+   },
+   "robot|Features › 03 Home Assistant|Cenário: O interfone toca quando o sensor liga e some quando desliga": {
+    "ok": true,
+    "seg": 1.745
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Home Assistant fora do ar não gera erro de script": {
+    "ok": true,
+    "seg": 3.61
+   },
+   "robot|Features › 03 Home Assistant|Cenário: A tela Conexão guarda vínculos e exporta o YAML da cena": {
+    "ok": true,
+    "seg": 0.817
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Sugerir automaticamente vincula as entidades pelo nome": {
+    "ok": true,
+    "seg": 1.526
+   },
+   "robot|Features › 04 Login|Cenário: Entrar com o Home Assistant conecta sem token de longa duração": {
+    "ok": true,
+    "seg": 0.693
+   },
+   "robot|Features › 04 Login|Cenário: Acesso vencido é renovado sozinho ao abrir o painel": {
+    "ok": true,
+    "seg": 2.52
+   },
+   "robot|Features › 04 Login|Cenário: Acesso recusado pelo Home Assistant é renovado uma vez e conecta": {
+    "ok": true,
+    "seg": 2.384
+   },
+   "robot|Features › 04 Login|Cenário: Sessão encerrada no Home Assistant volta para o botão de login": {
+    "ok": true,
+    "seg": 2.315
+   },
+   "robot|Features › 04 Login|Cenário: Sair encerra a sessão também no Home Assistant": {
+    "ok": true,
+    "seg": 2.39
+   },
+   "robot|Features › 04 Login|Cenário: Volta de login que o painel não pediu é recusada": {
+    "ok": true,
+    "seg": 2.09
+   },
+   "robot|Features › 05 Precisam De Atencao|Cenário: O bloco mostra quantos precisam de atenção e conta o que cai": {
+    "ok": true,
+    "seg": 0.482
+   },
+   "robot|Features › 05 Precisam De Atencao|Cenário: Interruptor indisponível é trocado pela entidade nova sugerida": {
+    "ok": true,
+    "seg": 1.742
+   },
+   "robot|Features › 05 Precisam De Atencao|Cenário: Testar pisca o interruptor e volta como estava": {
+    "ok": true,
+    "seg": 3.974
+   },
+   "robot|Features › 05 Precisam De Atencao|Cenário: Interruptor que não responde ao teste avisa o usuário": {
+    "ok": true,
+    "seg": 6.85
+   },
+   "robot|Features › 05 Precisam De Atencao|Cenário: Recarregar a integração pede ao Home Assistant": {
+    "ok": true,
+    "seg": 2.721
+   },
+   "robot|Features › 05 Precisam De Atencao|Cenário: Sem conexão mostra só os sem vínculo e não quebra": {
+    "ok": true,
+    "seg": 1.419
+   },
+   "robot|Features › 06 Nomes E Alexa|Cenário: Renomear uma luz muda o painel e fica guardado": {
+    "ok": true,
+    "seg": 0.703
+   },
+   "robot|Features › 06 Nomes E Alexa|Cenário: Nome repetido ou com símbolo ganha uma dica": {
+    "ok": true,
+    "seg": 2.196
+   },
+   "robot|Features › 06 Nomes E Alexa|Cenário: Renomear um cômodo da planta fica guardado": {
+    "ok": true,
+    "seg": 1.342
+   },
+   "robot|Features › 06 Nomes E Alexa|Cenário: Mandar o nome para a Alexa muda o nome no Home Assistant": {
+    "ok": true,
+    "seg": 1.397
+   },
+   "robot|Features › 06 Nomes E Alexa|Cenário: Entidade fora do registro explica por que não mudou": {
+    "ok": true,
+    "seg": 2.03
+   },
+   "unit|test|backlog: todos os arquivos são lidos e têm título único": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|backlog: cada issue tem coluna válida, etiquetas de tipo e critérios de aceite": {
+    "ok": true,
+    "seg": 0.004
+   },
+   "unit|test|backlog: o que está bloqueado tem a etiqueta ou o motivo escrito": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|parseIssue: recusa arquivo sem cabeçalho": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|parseIssue: aceita arquivo com quebras de linha do Windows (CRLF)": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|lê o resultado do Robot com suíte, status, tempo e erro": {
+    "ok": true,
+    "seg": 0.003
+   },
+   "unit|test|lê o JUnit dos testes de lógica": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|compara com a mediana: mais lento, mais rápido, igual e novo": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|diferença pequena em item rápido não conta como lento (ruído)": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|só passes entram como referência de tempo": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|relatório marca FALHOU e lista a falha": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|scripts.yaml é YAML válido: mapa de scripts com alias, mode e sequence": {
+    "ok": true,
+    "seg": 0.002
+   },
+   "unit|test|automations.yaml é YAML válido: lista com id único, gatilho e ação": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|automações exportadas: regras, horários de cobertura, irrigação, ração e robô": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|texto com aspas e acento sobrevive à ida e volta do YAML": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|nada sai como &quot;undefined&quot; ou &quot;null&quot; no YAML": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|kanban: muda o estado trocando só a etiqueta de estado": {
+    "ok": true,
+    "seg": 0.002
+   },
+   "unit|test|kanban: não repete etiqueta que já existe": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|kanban: bloqueado adiciona a etiqueta bloqueado e sair dele a remove": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|kanban: recusa estado desconhecido": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|criar_issues: toda issue lida ganha a etiqueta de estado da coluna": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|quadro: issue fechada é sempre feito, mesmo com outra etiqueta": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|quadro: issue aberta usa a etiqueta de estado e sem etiqueta cai no backlog": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|quadro: com as colunas nossas, cada estado acha a sua": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|quadro: com as colunas padrão do GitHub, usa os nomes em inglês e as aproximações": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|quadro: sem coluna parecida devolve nada (o script avisa)": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|quadro: todas as consultas GraphQL têm sintaxe válida (o GitHub recusou uma antes)": {
+    "ok": true,
+    "seg": 0.003
+   },
+   "unit|test|quadro: com as colunas reais do quadro (TO-DO, WIP, In Tests, DONE, BLOCK) cada estado acha a sua": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|quadro: código só com dígitos vai como texto (-f) e o número do quadro como número (-F)": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|subRect: abertura no meio divide a parede em duas": {
+    "ok": true,
+    "seg": 0.002
+   },
+   "unit|test|subRect: sem sobreposição devolve a parede inteira": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|subRect: abertura cobrindo tudo remove a parede": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|subRect: abertura na ponta deixa só um pedaço": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|snapToWall: encaixa na parede horizontal mais próxima e respeita a largura": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|snapToWall: parede vertical": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|snapToWall: longe demais não encaixa": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|snapToWall: não passa das pontas da parede": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|serviceFor: luz liga e desliga": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|serviceFor: ar-condicionado liga em modo frio e muda temperatura": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|serviceFor: TV converte volume 0-50 para 0-1": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|serviceFor: persiana abre, fecha e posiciona": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|serviceFor: portão como cover, switch e botão": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|serviceFor: aspirador e alimentador": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|serviceFor: campo desconhecido não gera chamada": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|applyState: luz, ar, TV, persiana, portão e aspirador": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|applyState: indisponível conta como desligado": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|camUrl: usa o stream e o token da entidade": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|toYaml: objetos, listas e vazios": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|slug remove acentos": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|exportHA: cena vira script com um passo por dispositivo vinculado": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|exportHA: dispositivo sem vínculo gera aviso e não quebra": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|exportHA: regra de horário vira automação com dias da semana": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|exportHA: pôr do sol vira gatilho sun; chuva sem sensor vira aviso": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|exportHA: horário de irrigação liga, espera e desliga; horário desligado é ignorado": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|findItem: acha pelo id, não pela posição": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|vínculo continua certo depois de reordenar e inserir itens": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|id do horário exportado usa o id do dispositivo": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|checkIds: aponta id faltando, repetido, só dígitos ou com dois-pontos": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|migrateRefs: converte vínculos, posições e cenas do formato antigo": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|auth: client_id é a origem do painel e o redirect é a própria página, sem query": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|auth: endereço de autorização leva client_id, redirect e state": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|auth: lê a volta do login e ignora página sem código": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|auth: sessão vence 1 minuto antes e a renovação mantém o refresh token": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|auth: corpo do formulário e endereço padrão quando hospedado no Home Assistant": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|nameTips: nome curto e único está bom": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|nameTips: repetido (sem ligar para acento e maiúscula), símbolo, comprido e palavra de ativação": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|health: sem vínculo, entidade sumida, indisponível e funcionando": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|matchEntities: sugere as parecidas que funcionam, do mesmo tipo": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|health: botão &quot;unknown&quot; é normal (nunca foi apertado), luz &quot;unknown&quot; não": {
+    "ok": true,
+    "seg": 0
+   }
+  }
+ },
+ {
+  "data": "2026-12-23 01:38 UTC",
+  "commit": "1a18376720a2e35f7b58541d97faa8a623ecd6c0",
+  "branch": "main",
+  "run": "51219670939",
+  "passou": true,
+  "total": 114,
+  "falhas": 0,
+  "seg": 95.7,
+  "itens": {
+   "robot|Features › 01 Painel|Cenário: O painel abre com todos os blocos, câmeras e cenas": {
+    "ok": true,
+    "seg": 0.297
+   },
+   "robot|Features › 01 Painel|Cenário: Ligar uma luz atualiza o cartão": {
+    "ok": true,
+    "seg": 0.789
+   },
+   "robot|Features › 01 Painel|Cenário: Desligar tudo apaga as luzes": {
+    "ok": true,
+    "seg": 1.587
+   },
+   "robot|Features › 01 Painel|Cenário: A cena Boa noite apaga luzes e fecha persianas": {
+    "ok": true,
+    "seg": 0.93
+   },
+   "robot|Features › 01 Painel|Cenário: O nome da câmera editado continua depois de recarregar": {
+    "ok": true,
+    "seg": 1.116
+   },
+   "robot|Features › 01 Painel|Cenário: O interfone mostra a chamada, atende, conta o tempo e encerra": {
+    "ok": true,
+    "seg": 1.319
+   },
+   "robot|Features › 01 Painel|Cenário: O portão abre e o cartão acompanha": {
+    "ok": true,
+    "seg": 1.297
+   },
+   "robot|Features › 01 Painel|Cenário: Programar o horário da irrigação mostra o resumo": {
+    "ok": true,
+    "seg": 1.269
+   },
+   "robot|Features › 01 Painel|Cenário: Criar uma cena nova com uma ação e executar": {
+    "ok": true,
+    "seg": 1.672
+   },
+   "robot|Features › 01 Painel|Cenário: A lista para imprimir mostra as frases e as regras": {
+    "ok": true,
+    "seg": 2.245
+   },
+   "robot|Features › 01 Painel|Cenário: Criar uma regra nova aumenta a lista de regras": {
+    "ok": true,
+    "seg": 1.306
+   },
+   "robot|Features › 02 Planta|Cenário: A planta 3D desenha a casa e alterna uma luz": {
+    "ok": true,
+    "seg": 4.216
+   },
+   "robot|Features › 02 Planta|Cenário: Adicionar e excluir uma porta no editor do mapa": {
+    "ok": true,
+    "seg": 8.216
+   },
+   "robot|Features › 02 Planta|Cenário: Os botões de vista, de paredes e de planta original funcionam": {
+    "ok": true,
+    "seg": 7.414
+   },
+   "robot|Features › 02 Planta|Cenário: Arrastar um ícone no modo de edição move e guarda a posição": {
+    "ok": true,
+    "seg": 6.028
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Conecta e traz os estados reais sem devolver comandos": {
+    "ok": true,
+    "seg": 0.337
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Ligar uma luz no painel manda o comando certo": {
+    "ok": true,
+    "seg": 0.792
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Vínculos salvos no formato antigo continuam valendo": {
+    "ok": true,
+    "seg": 1.586
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Mudança feita no Home Assistant aparece no painel": {
+    "ok": true,
+    "seg": 1.571
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Token inválido mostra erro e não derruba o painel": {
+    "ok": true,
+    "seg": 1.488
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Luz sem vínculo não envia nada ao Home Assistant": {
+    "ok": true,
+    "seg": 1.435
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Ar-condicionado, persiana, TV e portão geram os serviços corretos": {
+    "ok": true,
+    "seg": 4.268
+   },
+   "robot|Features › 03 Home Assistant|Cenário: A cena Boa noite apaga no Home Assistant as luzes e a TV vinculadas": {
+    "ok": true,
+    "seg": 0.816
+   },
+   "robot|Features › 03 Home Assistant|Cenário: O alimentador e o aspirador enviam botão e início de limpeza": {
+    "ok": true,
+    "seg": 1.472
+   },
+   "robot|Features › 03 Home Assistant|Cenário: O interfone toca quando o sensor liga e some quando desliga": {
+    "ok": true,
+    "seg": 1.478
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Home Assistant fora do ar não gera erro de script": {
+    "ok": true,
+    "seg": 3.516
+   },
+   "robot|Features › 03 Home Assistant|Cenário: A tela Conexão guarda vínculos e exporta o YAML da cena": {
+    "ok": true,
+    "seg": 0.807
+   },
+   "robot|Features › 03 Home Assistant|Cenário: Sugerir automaticamente vincula as entidades pelo nome": {
+    "ok": true,
+    "seg": 1.34
+   },
+   "robot|Features › 04 Login|Cenário: Entrar com o Home Assistant conecta sem token de longa duração": {
+    "ok": true,
+    "seg": 0.713
+   },
+   "robot|Features › 04 Login|Cenário: Acesso vencido é renovado sozinho ao abrir o painel": {
+    "ok": true,
+    "seg": 2.558
+   },
+   "robot|Features › 04 Login|Cenário: Acesso recusado pelo Home Assistant é renovado uma vez e conecta": {
+    "ok": true,
+    "seg": 1.795
+   },
+   "robot|Features › 04 Login|Cenário: Sessão encerrada no Home Assistant volta para o botão de login": {
+    "ok": true,
+    "seg": 2.166
+   },
+   "robot|Features › 04 Login|Cenário: Sair encerra a sessão também no Home Assistant": {
+    "ok": true,
+    "seg": 2.128
+   },
+   "robot|Features › 04 Login|Cenário: Volta de login que o painel não pediu é recusada": {
+    "ok": true,
+    "seg": 1.706
+   },
+   "robot|Features › 05 Precisam De Atencao|Cenário: O bloco mostra quantos precisam de atenção e conta o que cai": {
+    "ok": true,
+    "seg": 0.486
+   },
+   "robot|Features › 05 Precisam De Atencao|Cenário: Interruptor indisponível é trocado pela entidade nova sugerida": {
+    "ok": true,
+    "seg": 1.645
+   },
+   "robot|Features › 05 Precisam De Atencao|Cenário: Testar pisca o interruptor e volta como estava": {
+    "ok": true,
+    "seg": 3.662
+   },
+   "robot|Features › 05 Precisam De Atencao|Cenário: Interruptor que não responde ao teste avisa o usuário": {
+    "ok": true,
+    "seg": 6.717
+   },
+   "robot|Features › 05 Precisam De Atencao|Cenário: Recarregar a integração pede ao Home Assistant": {
+    "ok": true,
+    "seg": 2.64
+   },
+   "robot|Features › 05 Precisam De Atencao|Cenário: Sem conexão mostra só os sem vínculo e não quebra": {
+    "ok": true,
+    "seg": 1.448
+   },
+   "robot|Features › 06 Nomes E Alexa|Cenário: Renomear uma luz muda o painel e fica guardado": {
+    "ok": true,
+    "seg": 0.676
+   },
+   "robot|Features › 06 Nomes E Alexa|Cenário: Nome repetido ou com símbolo ganha uma dica": {
+    "ok": true,
+    "seg": 2.151
+   },
+   "robot|Features › 06 Nomes E Alexa|Cenário: Renomear um cômodo da planta fica guardado": {
+    "ok": true,
+    "seg": 1.364
+   },
+   "robot|Features › 06 Nomes E Alexa|Cenário: Mandar o nome para a Alexa muda o nome no Home Assistant": {
+    "ok": true,
+    "seg": 1.345
+   },
+   "robot|Features › 06 Nomes E Alexa|Cenário: Entidade fora do registro explica por que não mudou": {
+    "ok": true,
+    "seg": 1.828
+   },
+   "unit|test|backlog: todos os arquivos são lidos e têm título único": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|backlog: cada issue tem coluna válida, etiquetas de tipo e critérios de aceite": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|backlog: o que está bloqueado tem a etiqueta ou o motivo escrito": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|parseIssue: recusa arquivo sem cabeçalho": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|parseIssue: aceita arquivo com quebras de linha do Windows (CRLF)": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|lê o resultado do Robot com suíte, status, tempo e erro": {
+    "ok": true,
+    "seg": 0.002
+   },
+   "unit|test|lê o JUnit dos testes de lógica": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|compara com a mediana: mais lento, mais rápido, igual e novo": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|diferença pequena em item rápido não conta como lento (ruído)": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|só passes entram como referência de tempo": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|relatório marca FALHOU e lista a falha": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|scripts.yaml é YAML válido: mapa de scripts com alias, mode e sequence": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|automations.yaml é YAML válido: lista com id único, gatilho e ação": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|automações exportadas: regras, horários de cobertura, irrigação, ração e robô": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|texto com aspas e acento sobrevive à ida e volta do YAML": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|nada sai como &quot;undefined&quot; ou &quot;null&quot; no YAML": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|kanban: muda o estado trocando só a etiqueta de estado": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|kanban: não repete etiqueta que já existe": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|kanban: bloqueado adiciona a etiqueta bloqueado e sair dele a remove": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|kanban: recusa estado desconhecido": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|criar_issues: toda issue lida ganha a etiqueta de estado da coluna": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|quadro: issue fechada é sempre feito, mesmo com outra etiqueta": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|quadro: issue aberta usa a etiqueta de estado e sem etiqueta cai no backlog": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|quadro: com as colunas nossas, cada estado acha a sua": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|quadro: com as colunas padrão do GitHub, usa os nomes em inglês e as aproximações": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|quadro: sem coluna parecida devolve nada (o script avisa)": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|quadro: todas as consultas GraphQL têm sintaxe válida (o GitHub recusou uma antes)": {
+    "ok": true,
+    "seg": 0.003
+   },
+   "unit|test|quadro: com as colunas reais do quadro (TO-DO, WIP, In Tests, DONE, BLOCK) cada estado acha a sua": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|quadro: código só com dígitos vai como texto (-f) e o número do quadro como número (-F)": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|subRect: abertura no meio divide a parede em duas": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|subRect: sem sobreposição devolve a parede inteira": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|subRect: abertura cobrindo tudo remove a parede": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|subRect: abertura na ponta deixa só um pedaço": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|snapToWall: encaixa na parede horizontal mais próxima e respeita a largura": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|snapToWall: parede vertical": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|snapToWall: longe demais não encaixa": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|snapToWall: não passa das pontas da parede": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|serviceFor: luz liga e desliga": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|serviceFor: ar-condicionado liga em modo frio e muda temperatura": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|serviceFor: TV converte volume 0-50 para 0-1": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|serviceFor: persiana abre, fecha e posiciona": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|serviceFor: portão como cover, switch e botão": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|serviceFor: aspirador e alimentador": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|serviceFor: campo desconhecido não gera chamada": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|applyState: luz, ar, TV, persiana, portão e aspirador": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|applyState: indisponível conta como desligado": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|camUrl: usa o stream e o token da entidade": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|toYaml: objetos, listas e vazios": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|slug remove acentos": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|exportHA: cena vira script com um passo por dispositivo vinculado": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|exportHA: dispositivo sem vínculo gera aviso e não quebra": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|exportHA: regra de horário vira automação com dias da semana": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|exportHA: pôr do sol vira gatilho sun; chuva sem sensor vira aviso": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|exportHA: horário de irrigação liga, espera e desliga; horário desligado é ignorado": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|findItem: acha pelo id, não pela posição": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|vínculo continua certo depois de reordenar e inserir itens": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|id do horário exportado usa o id do dispositivo": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|checkIds: aponta id faltando, repetido, só dígitos ou com dois-pontos": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|migrateRefs: converte vínculos, posições e cenas do formato antigo": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|auth: client_id é a origem do painel e o redirect é a própria página, sem query": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|auth: endereço de autorização leva client_id, redirect e state": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|auth: lê a volta do login e ignora página sem código": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|auth: sessão vence 1 minuto antes e a renovação mantém o refresh token": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|auth: corpo do formulário e endereço padrão quando hospedado no Home Assistant": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|nameTips: nome curto e único está bom": {
+    "ok": true,
+    "seg": 0.001
+   },
+   "unit|test|nameTips: repetido (sem ligar para acento e maiúscula), símbolo, comprido e palavra de ativação": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|health: sem vínculo, entidade sumida, indisponível e funcionando": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|matchEntities: sugere as parecidas que funcionam, do mesmo tipo": {
+    "ok": true,
+    "seg": 0
+   },
+   "unit|test|health: botão &quot;unknown&quot; é normal (nunca foi apertado), luz &quot;unknown&quot; não": {
+    "ok": true,
+    "seg": 0
+   }
+  }
+ }
+]
