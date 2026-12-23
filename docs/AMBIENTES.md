@@ -50,6 +50,36 @@ Se a pasta `www` não existia, **reinicie o Home Assistant uma vez** (item abaix
 
 Na primeira vez, toque em **Conexão > Entrar com o Home Assistant** e use o seu usuário do HA.
 
+## Não aparece "Add-ons" em Configurações?
+
+O seu Home Assistant é o HAOS (o disco da VM é `haos_ova`), que normalmente tem Add-ons. Se o item não aparece:
+1. **Usuário sem permissão de administrador.** Add-ons só aparecem para administrador. Saia (canto inferior esquerdo, seu nome > Sair) e entre com o primeiro usuário, o que criou a conta quando instalou o HA. Confira em Configurações > Pessoas: ele deve ter "Administrador".
+2. **Aberto pelo app do tablet ou por link de outro usuário.** Abra pelo navegador do notebook em `http://IP-DA-VM`.
+3. Em Configurações > Sistema > Reparos (três pontinhos > Informações do sistema), veja se o *Tipo de instalação* é "Home Assistant OS" e o *Supervisor* está "saudável". Se o Supervisor estiver com problema, reinicie a VM.
+
+Se mesmo assim não aparecer, use o caminho abaixo, que não precisa de Add-ons.
+
+## Publicar pelo console da VM (sem Add-ons, sem Samba)
+
+Pasta compartilhada do VirtualBox **não funciona** no HAOS. O jeito é baixar o painel direto do GitHub, de dentro da VM:
+1. Abra a janela do VirtualBox, clique na VM "Home Assistant" e em **Exibir** (a tela preta do console, com `ha >`).
+2. Digite `login` e Enter. Aparece um prompt de terminal (`#`).
+3. Cole, uma linha de cada vez (prod; para develop troque `main` por `develop` e `painel` por `painel-dev`):
+   ```
+   mkdir -p /mnt/data/supervisor/homeassistant/www/painel
+   cd /tmp && rm -rf dashboardAutoCasa-* p.tgz
+   curl -L -o p.tgz https://codeload.github.com/CaduCondo/dashboardAutoCasa/tar.gz/refs/heads/main
+   tar xzf p.tgz
+   cd dashboardAutoCasa-main
+   cp -r index.html config.example.js css js vendor /mnt/data/supervisor/homeassistant/www/painel/
+   ```
+4. Se foi a primeira vez que a pasta `www` foi criada, reinicie o HA (digite `ha core restart`).
+5. Abra no tablet `http://IP-DA-VM/local/painel/index.html` (ou `.../painel-dev/...`).
+
+Esse caminho foi o que funcionou em 7/12, mas o comando `curl`/`tar` exato no console não foi testado de novo.
+
+Para editar o `configuration.yaml` (CORS do localhost) sem File editor, só dá pelo console: `vi /mnt/data/supervisor/homeassistant/configuration.yaml`. Como é difícil para leigo, deixe o localhost para depois: **prod e develop não precisam de CORS**, só o localhost.
+
 ## Subir o localhost no Windows
 
 1. Instale o Node.js LTS (https://nodejs.org) e o Git.
