@@ -18,12 +18,37 @@ Todos os endereços ficam em [`ambientes.json`](../ambientes.json). Veja a lista
 
 Escolhido o IP, troque `192.168.68.65` em `ambientes.json` (campos `ha` e `painel`) e faça commit.
 
-## develop
+## Publicar o painel no Home Assistant (prod e develop), sem console da VM
 
-1. Copie o painel para `config/www/painel-dev` (mesmo jeito da produção: `tools/publicar.sh /caminho/config/www/painel-dev`).
-2. Abra `http://IP-DA-VM/local/painel-dev/index.html` e entre com o login do Home Assistant (o endereço já vem preenchido).
+Faça uma vez só a preparação (A) e depois repita o (B) sempre que quiser publicar.
 
-Só promova para `prod` o que passou no develop e no teste de fumaça.
+**A. Instalar o Samba (pasta do HA aparece no Windows)**
+1. No Home Assistant (navegador, `http://IP-DA-VM`): **Configurações > Add-ons > Loja de add-ons**.
+2. Procure **Samba share**, clique em **Instalar**.
+3. Aba **Configuração**: em *username* e *password* escolha um usuário e uma senha (anote). **Salvar**.
+4. Aba **Info**: **Iniciar** (e marque *Iniciar na inicialização*).
+
+**B. Copiar o painel (PowerShell, na pasta do projeto)**
+```powershell
+cd C:\Users\debor\Documents\automacao\dashboardAutoCasa
+git checkout main; git pull
+net use \\IP-DA-VM\config /user:SEU-USUARIO     # pede a senha do Samba; só na primeira vez
+$d = "\\IP-DA-VM\config\www\painel"             # prod. Para develop use ...\www\painel-dev
+New-Item -ItemType Directory -Force $d | Out-Null
+robocopy . $d index.html config.example.js
+robocopy css    "$d\css"    /E
+robocopy js     "$d\js"     /E
+robocopy vendor "$d\vendor" /E
+```
+(`robocopy` mostra "Copiados" no fim; códigos de saída 0 a 7 são sucesso. Ele nunca apaga o `config.local.js` que já está lá.)
+
+Se a pasta `www` não existia, **reinicie o Home Assistant uma vez** (item abaixo) para ele passar a servir `/local/`.
+
+**URLs para abrir no tablet** (troque IP-DA-VM pelo IP atual):
+- prod: `http://IP-DA-VM/local/painel/index.html`
+- develop: `http://IP-DA-VM/local/painel-dev/index.html`
+
+Na primeira vez, toque em **Conexão > Entrar com o Home Assistant** e use o seu usuário do HA.
 
 ## Subir o localhost no Windows
 
@@ -36,13 +61,17 @@ Só promova para `prod` o que passou no develop e no teste de fumaça.
    npm start
    ```
    Abra http://127.0.0.1:8080 (deixe a janela aberta; `Ctrl+C` para parar).
-3. Para o painel falar com o Home Assistant, no `configuration.yaml` do HA permita este endereço (uma vez só, depois reinicie o HA):
-   ```yaml
-   http:
-     cors_allowed_origins:
-       - http://127.0.0.1:8080
-       - http://localhost:8080
-   ```
+3. Liberar o localhost no Home Assistant (uma vez só):
+   - Instale o add-on **File editor** (Configurações > Add-ons > Loja de add-ons > File editor > Instalar > Iniciar; marque *Mostrar na barra lateral*).
+   - Abra o File editor, clique na pasta (ícone no topo) e abra `configuration.yaml`.
+   - Se **já existe** uma linha `http:` sozinha, acrescente só as linhas de baixo dentro dela. Se não existe, cole o bloco inteiro no fim do arquivo:
+     ```yaml
+     http:
+       cors_allowed_origins:
+         - http://127.0.0.1:8080
+         - http://localhost:8080
+     ```
+   - Clique no disquete (salvar). Depois: Configurações > Sistema > botão de energia (canto superior direito) > **Reiniciar Home Assistant** > Reiniciar (leva 1 a 2 minutos). Se o HA reclamar do arquivo, desfaça a edição e me avise.
 4. No painel, tela **Conexão**: endereço `http://IP-DA-VM` e **Entrar com o Home Assistant**.
 5. Para abrir no tablet pelo notebook: `$env:HOST="0.0.0.0"; npm start` e acesse `http://IP-DO-NOTEBOOK:8080` (inclua esse endereço no CORS acima).
 
