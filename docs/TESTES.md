@@ -1,6 +1,6 @@
 # Testes
 
-O projeto tem três camadas (34 cenários funcionais em Robot, divididos em painel, planta, Home Assistant e login). Todas rodam sozinhas no GitHub Actions a cada push e Pull Request (`.github/workflows/ci.yml`).
+O projeto tem três camadas (45 cenários funcionais em Robot, divididos em painel, planta, Home Assistant, login, "precisam de atenção" e nomes/Alexa, mais 3 de fumaça e 71 testes de lógica). Todas rodam sozinhas no GitHub Actions a cada push e Pull Request (`.github/workflows/ci.yml`).
 
 | Camada | Para quê | Comando | Ferramenta |
 |---|---|---|---|

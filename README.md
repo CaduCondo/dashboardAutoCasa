@@ -47,13 +47,14 @@ docs/                 instalação, integrações, revisão e a planta usada
 
 ## Como trabalhamos
 
-Ciclo de trabalho, Kanban, commits e branches: [docs/PROCESSO.md](docs/PROCESSO.md). Fases e dependências: [docs/ROADMAP.md](docs/ROADMAP.md). Publicar e testar em produção: [docs/PRODUCAO.md](docs/PRODUCAO.md). Rascunhos das issues: [docs/backlog/](docs/backlog/).
+Ciclo de trabalho, Kanban, commits e branches: [docs/PROCESSO.md](docs/PROCESSO.md). Fases e dependências: [docs/ROADMAP.md](docs/ROADMAP.md). Publicar e testar em produção: [docs/PRODUCAO.md](docs/PRODUCAO.md). Os 3 ambientes (prod, develop e localhost): [docs/AMBIENTES.md](docs/AMBIENTES.md). Rascunhos das issues: [docs/backlog/](docs/backlog/).
 
 ## Testes
 
 ```bash
-npm run test:unit   # 25 testes de lógica, sem navegador
-npm run test:robot  # 27 cenários BDD no navegador, com um Home Assistant simulado
+npm run test:unit   # 71 testes de lógica, sem navegador
+npm run test:robot  # 45 cenários BDD no navegador, com um Home Assistant simulado
+npm run test:fumaca # 3 cenários de fumaça (só leitura) contra o painel real
 npm run lint
 ```
 
